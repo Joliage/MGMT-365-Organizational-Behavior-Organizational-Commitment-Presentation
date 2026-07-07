@@ -1,0 +1,2031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Organizational Behavior · Chapter 3 — Organizational Commitment</title>
+<style>
+/* ============================================================
+   ORGANIZATIONAL BEHAVIOR · CHAPTER 3 — ORGANIZATIONAL COMMITMENT
+   Live-demo deck · Theme: Tiffany Blue #81D8D0 ("The Keepsake Box")
+   Single file · vanilla JS + Canvas · fixed 1320x742 artboard
+   No external dependencies. Interactive tools only — no code shown.
+   ============================================================ */
+:root{
+  --tiff:#81D8D0; --tiff-2:#5FC7BE; --tiff-3:#3FB0A6; --tiff-4:#2A9A90;
+  --tiff-pale:#C9ECE8; --tiff-mist:#E6F6F4; --tiff-wash:#F4FCFB;
+  --paper:#FFFFFF; --paper-2:#FBFEFD;
+  --ink:#16302C; --ink-2:#3A544F; --ink-3:#6C8681; --ink-4:#A0B6B2;
+  --line:#DCEFEC; --line-2:#BFE2DD; --line-3:#A3D4CD;
+  --accent:#0E7C72; --accent-2:#0B655C; --accent-deep:#084A43;
+  --affective:#E4707E; --affective-bg:#FBE7EA; --affective-dp:#B8354A;
+  --continuance:#D99A2E; --continuance-bg:#FBF0D7; --continuance-dp:#9A6A12;
+  --normative:#7C74C0; --normative-bg:#EAE8F7; --normative-dp:#514899;
+  --commit:#3C9E78; --commit-bg:#E1F1EA;
+  --midy:#E3B93F; --midy-bg:#FBF2D8;
+  --withdraw:#DB5B52; --withdraw-bg:#FBE5E2;
+  --good:#3C9E78; --risk:#DB5B52; --gold:#C99A2E;
+  --shadow:0 12px 40px rgba(22,48,44,.13);
+  --shadow-sm:0 4px 16px rgba(22,48,44,.09);
+  --shadow-lg:0 26px 74px rgba(22,48,44,.22);
+  --serif:Georgia,"Iowan Old Style","Palatino Linotype","Times New Roman",serif;
+  --sans:"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Code",Consolas,"Roboto Mono",monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+body{
+  font-family:var(--sans); color:var(--ink);
+  background:
+    radial-gradient(1200px 820px at 10% -8%, #9fe1da 0%, rgba(159,225,218,0) 56%),
+    radial-gradient(1150px 900px at 106% 110%, #a9e5df 0%, rgba(169,229,223,0) 55%),
+    linear-gradient(155deg,#8fdcd4 0%,#69cbc2 100%);
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---------- stage + artboard scaling ---------- */
+#stage{position:fixed;inset:0;overflow:hidden}
+#deck{
+  position:absolute;top:50%;left:50%;
+  width:1320px;height:742px;
+  transform:translate(-50%,-50%) scale(1);
+  transform-origin:center center;
+  background:var(--paper);
+  border-radius:14px; overflow:hidden;
+  box-shadow:var(--shadow-lg), 0 0 0 1px rgba(255,255,255,.6) inset;
+}
+/* faint keepsake-ribbon cross on the paper */
+#deck::before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:
+    linear-gradient(90deg,transparent calc(50% - 0.5px),rgba(129,216,208,.05) 50%,transparent calc(50% + 0.5px)),
+    radial-gradient(700px 460px at 84% 8%, rgba(129,216,208,.07), transparent 60%);
+}
+
+/* ---------- brandmark ---------- */
+.brandmark{position:absolute;top:16px;left:20px;z-index:40;display:flex;align-items:center;gap:9px;
+  pointer-events:none;opacity:.92}
+.brandmark .box{width:22px;height:22px;border-radius:4px;background:var(--tiff);
+  position:relative;box-shadow:0 2px 7px rgba(63,176,166,.4)}
+.brandmark .box::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;transform:translateX(-50%);background:#fff;opacity:.85}
+.brandmark .box::after{content:"";position:absolute;top:50%;left:0;right:0;height:3px;transform:translateY(-50%);background:#fff;opacity:.85}
+.brandmark .bt{font-family:var(--serif);font-size:13px;font-weight:700;color:var(--accent-deep);letter-spacing:.3px}
+.brandmark .bt small{display:block;font-family:var(--sans);font-weight:600;font-size:9.5px;letter-spacing:1.6px;
+  text-transform:uppercase;color:var(--tiff-4);margin-top:-1px}
+
+/* ---------- slides ---------- */
+.slides-wrap{position:absolute;inset:0;z-index:5}
+.slide{position:absolute;inset:0;opacity:0;visibility:hidden;
+  transition:opacity .45s ease, transform .45s ease;
+  transform:translateY(10px);
+  padding:52px 62px 60px;display:flex;flex-direction:column}
+.slide.active{opacity:1;visibility:visible;transform:none}
+.slide.leaving{opacity:0;transform:translateY(-8px)}
+
+/* eyebrow / learning-goal tag */
+.eyebrow{display:inline-flex;align-items:center;gap:10px;margin-bottom:14px}
+.lg-tag{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  background:var(--accent);color:#fff;font-weight:800;font-size:12px;letter-spacing:.4px;
+  padding:5px 11px;border-radius:7px;box-shadow:0 3px 10px rgba(14,124,114,.28)}
+.eyebrow .ey-txt{font-size:12px;letter-spacing:2.2px;text-transform:uppercase;color:var(--tiff-4);font-weight:800}
+.live-badge{display:inline-flex;align-items:center;gap:6px;background:var(--tiff-mist);
+  border:1.5px solid var(--tiff-3);color:var(--accent-2);font-weight:800;font-size:11px;
+  letter-spacing:.5px;padding:4px 10px;border-radius:20px;text-transform:uppercase}
+.live-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--tiff-3);
+  animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+
+h1.title{font-family:var(--serif);font-size:41px;line-height:1.06;font-weight:700;
+  color:var(--ink);letter-spacing:-.4px;margin-bottom:8px}
+h1.title .hl{color:var(--accent)}
+.subtitle{font-size:16px;color:var(--ink-3);font-weight:600;margin-bottom:16px;max-width:960px}
+.lead{font-size:15.5px;line-height:1.55;color:var(--ink-2);max-width:1010px}
+.slide p{font-size:14.5px;line-height:1.54;color:var(--ink-2)}
+.slide strong{color:var(--ink);font-weight:700}
+.slide em{font-style:italic;color:var(--accent-2)}
+.body-area{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.body-top{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-start}
+
+/* definition callout */
+.def{background:var(--tiff-mist);border-left:4px solid var(--tiff-3);border-radius:0 10px 10px 0;
+  padding:13px 18px;font-size:14px;line-height:1.5;color:var(--ink-2);box-shadow:var(--shadow-sm)}
+.def .def-k{font-weight:800;color:var(--accent-deep);font-family:var(--serif);margin-right:4px}
+.def.small{padding:10px 14px;font-size:13px}
+
+/* generic cards + grids */
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:1fr 1fr 1fr}
+.g4{grid-template-columns:repeat(4,1fr)}
+.two-col{display:grid;grid-template-columns:1.05fr .95fr;gap:26px;align-items:start}
+.card{background:var(--paper);border:1.5px solid var(--line-2);border-radius:13px;padding:16px 18px;
+  box-shadow:var(--shadow-sm)}
+.card h3{font-family:var(--serif);font-size:17px;color:var(--accent-deep);margin-bottom:7px}
+.card p{font-size:13px;line-height:1.5}
+.card.tiff{background:var(--tiff-wash);border-color:var(--tiff-3)}
+.card .ic{font-size:20px;margin-bottom:6px;display:block}
+
+/* stat blocks */
+.stat-row{display:flex;gap:16px;flex-wrap:wrap}
+.stat{flex:1;min-width:150px;background:var(--tiff-wash);border:1.5px solid var(--tiff-pale);
+  border-radius:12px;padding:14px 16px;text-align:center;box-shadow:var(--shadow-sm)}
+.stat .num{font-family:var(--mono);font-size:30px;font-weight:800;color:var(--accent);line-height:1;display:block}
+.stat .num.sm{font-size:22px}
+.stat .lbl{font-size:11.5px;color:var(--ink-3);font-weight:600;margin-top:7px;display:block;line-height:1.35}
+.stat.warm{background:var(--affective-bg);border-color:#f3c9d0}
+.stat.warm .num{color:var(--affective-dp)}
+.stat.risk{background:var(--withdraw-bg);border-color:#f2c8c3}
+.stat.risk .num{color:var(--withdraw)}
+
+/* commitment-type cards */
+.type-card{border-radius:14px;padding:16px 18px;position:relative;overflow:hidden;box-shadow:var(--shadow-sm);
+  border:1.5px solid}
+.type-card .tc-top{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.type-card .tc-em{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font-size:20px;flex-shrink:0;color:#fff}
+.type-card .tc-name{font-family:var(--serif);font-size:16px;font-weight:700;line-height:1.05}
+.type-card .tc-sub{font-size:10.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;opacity:.8}
+.type-card .tc-body{font-size:12.5px;line-height:1.48;color:var(--ink-2)}
+.type-card .tc-key{display:inline-block;margin-top:9px;font-weight:800;font-size:13px}
+.type-card.aff{background:var(--affective-bg);border-color:#f0bcc5}
+.type-card.aff .tc-em{background:var(--affective)} .type-card.aff .tc-name,.type-card.aff .tc-key{color:var(--affective-dp)}
+.type-card.con{background:var(--continuance-bg);border-color:#eed9a8}
+.type-card.con .tc-em{background:var(--continuance)} .type-card.con .tc-name,.type-card.con .tc-key{color:var(--continuance-dp)}
+.type-card.nor{background:var(--normative-bg);border-color:#cfc9ef}
+.type-card.nor .tc-em{background:var(--normative)} .type-card.nor .tc-name,.type-card.nor .tc-key{color:var(--normative-dp)}
+
+/* tick lists (absolute markers) */
+ul.tick{list-style:none}
+ul.tick li{position:relative;padding-left:26px;margin-bottom:9px;font-size:14px;line-height:1.5;color:var(--ink-2)}
+ul.tick li::before{content:"";position:absolute;left:2px;top:7px;width:10px;height:10px;border-radius:3px;
+  background:var(--tiff-3)}
+ul.tick.dashed li::before{border-radius:50%;background:var(--accent)}
+ul.tick li b{color:var(--ink);font-weight:700}
+
+/* vignette / quote */
+.vignette{background:linear-gradient(135deg,var(--accent-deep),var(--accent));color:#eafcfa;border-radius:16px;
+  padding:24px 30px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.vignette::after{content:"";position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:50%;
+  background:rgba(129,216,208,.15)}
+.vignette .vq{font-family:var(--serif);font-size:20px;line-height:1.4;font-style:italic;position:relative;z-index:1}
+.vignette .vc{font-size:13px;margin-top:12px;color:var(--tiff-pale);position:relative;z-index:1;line-height:1.5}
+.quote-lg{font-family:var(--serif);font-size:26px;line-height:1.3;color:var(--accent-deep);font-style:italic}
+
+.note{font-size:12px;color:var(--ink-3);line-height:1.45}
+.source{font-size:11px;color:var(--ink-4);font-style:italic;margin-top:8px}
+.pill{display:inline-block;background:var(--tiff-mist);border:1px solid var(--tiff-pale);color:var(--accent-2);
+  font-weight:700;font-size:11.5px;padding:3px 10px;border-radius:20px}
+.callout{background:var(--continuance-bg);border:1.5px solid #eed9a8;border-radius:12px;padding:13px 16px;
+  font-size:13px;line-height:1.5;color:var(--continuance-dp)}
+.callout b{color:var(--continuance-dp)}
+
+/* ===================== TOOL PANELS ===================== */
+.tool{background:var(--paper);border:1.5px solid var(--line-2);border-radius:16px;overflow:hidden;
+  box-shadow:var(--shadow);display:flex;flex-direction:column;flex:1;min-height:0}
+.tool-head{background:linear-gradient(100deg,var(--tiff-wash),var(--tiff-mist));
+  border-bottom:1.5px solid var(--tiff-pale);padding:11px 18px;display:flex;align-items:center;gap:12px}
+.tool-head .th-ic{width:30px;height:30px;border-radius:9px;background:var(--tiff);display:flex;align-items:center;
+  justify-content:center;font-size:16px;color:#fff;flex-shrink:0;box-shadow:0 3px 8px rgba(63,176,166,.35)}
+.tool-title{font-family:var(--serif);font-size:16px;font-weight:700;color:var(--accent-deep);flex:1}
+.tool-hint{font-size:11.5px;color:var(--tiff-4);font-weight:700;display:flex;align-items:center;gap:6px}
+.tool-hint::before{content:"👆";font-size:13px}
+.tool-body{flex:1;min-height:0;padding:16px 20px;display:flex;gap:20px}
+.tool-body.col{flex-direction:column}
+
+/* controls */
+.controls{display:flex;flex-direction:column;gap:14px}
+.ctrl-lbl{font-size:11.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--ink-3);
+  margin-bottom:7px;display:flex;justify-content:space-between;align-items:baseline}
+.ctrl-lbl .val{font-family:var(--mono);font-size:14px;font-weight:800;color:var(--accent);text-transform:none;letter-spacing:0}
+input[type=range]{-webkit-appearance:none;width:100%;height:7px;border-radius:6px;
+  background:linear-gradient(90deg,var(--tiff-3) 0%,var(--tiff-pale) 100%);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+  background:#fff;border:3px solid var(--accent);box-shadow:0 2px 7px rgba(14,124,114,.4);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;
+  border:3px solid var(--accent);cursor:pointer}
+input[type=number],input[type=text]{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--ink);
+  border:1.5px solid var(--line-2);border-radius:9px;padding:9px 12px;width:100%;background:var(--tiff-wash);outline:none}
+input[type=number]:focus,input[type=text]:focus{border-color:var(--tiff-3)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--accent);color:#fff;
+  font-weight:800;font-size:13px;padding:9px 16px;border-radius:9px;box-shadow:0 4px 12px rgba(14,124,114,.3);
+  transition:transform .12s, background .15s}
+.btn:hover{background:var(--accent-2);transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn.ghost{background:var(--tiff-mist);color:var(--accent-2);box-shadow:none;border:1.5px solid var(--tiff-pale)}
+.btn.ghost:hover{background:var(--tiff-pale)}
+.btn.sm{font-size:12px;padding:7px 13px}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap}
+
+/* segmented pills */
+.seg{display:inline-flex;background:var(--tiff-mist);border:1.5px solid var(--tiff-pale);border-radius:10px;
+  padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{padding:7px 13px;border-radius:7px;font-weight:700;font-size:12.5px;color:var(--ink-3);
+  transition:all .14s}
+.seg button.on{background:var(--accent);color:#fff;box-shadow:0 2px 7px rgba(14,124,114,.3)}
+.chip{padding:7px 13px;border-radius:8px;font-weight:700;font-size:12.5px;background:var(--tiff-mist);
+  border:1.5px solid var(--tiff-pale);color:var(--ink-2);transition:all .14s;cursor:pointer}
+.chip:hover{border-color:var(--tiff-3)}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* readout */
+.readout{background:var(--tiff-wash);border:1.5px solid var(--tiff-pale);border-radius:12px;padding:14px 16px}
+.readout .r-big{font-family:var(--mono);font-size:34px;font-weight:800;color:var(--accent);line-height:1}
+.readout .r-lbl{font-size:11.5px;font-weight:700;color:var(--ink-3);letter-spacing:.4px;text-transform:uppercase}
+.readout .r-txt{font-size:13px;line-height:1.5;color:var(--ink-2);margin-top:8px}
+.viz{flex:1;min-height:0;background:var(--tiff-wash);border:1.5px solid var(--tiff-pale);border-radius:12px;
+  position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+canvas{display:block;max-width:100%;max-height:100%}
+
+/* ---------- HUD (nav) ---------- */
+.hud{position:absolute;left:0;right:0;bottom:0;z-index:35;height:38px;
+  display:flex;align-items:center;gap:14px;padding:0 20px;
+  background:linear-gradient(0deg,rgba(230,246,244,.9),rgba(230,246,244,.55));
+  border-top:1px solid var(--line)}
+.hud .nav{width:26px;height:26px;border-radius:7px;background:var(--paper);border:1.5px solid var(--line-2);
+  color:var(--accent);font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;
+  line-height:1;box-shadow:var(--shadow-sm);transition:all .13s}
+.hud .nav:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+.counter{font-family:var(--mono);font-size:13px;font-weight:800;color:var(--ink-2);letter-spacing:1px;min-width:56px;text-align:center}
+.counter .c-sep{color:var(--ink-4);margin:0 3px}
+.counter #tot{color:var(--ink-4)}
+.menu-btn{font-size:12px;font-weight:800;color:var(--accent-2);background:var(--paper);border:1.5px solid var(--line-2);
+  padding:5px 12px;border-radius:8px;box-shadow:var(--shadow-sm);transition:all .13s}
+.menu-btn:hover{background:var(--tiff-mist);border-color:var(--tiff-3)}
+.hud-title{margin-left:auto;font-size:12px;font-weight:700;color:var(--ink-3);letter-spacing:.3px;
+  max-width:420px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.hud-title b{color:var(--accent-2)}
+.prog{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--line);z-index:36}
+.prog-fill{height:100%;width:2%;background:linear-gradient(90deg,var(--tiff-3),var(--accent));transition:width .4s ease}
+
+/* ---------- jump menu ---------- */
+.menu-overlay{position:fixed;inset:0;z-index:100;background:rgba(9,40,36,.55);backdrop-filter:blur(3px);
+  display:none;align-items:center;justify-content:center;padding:30px}
+.menu-overlay.open{display:flex}
+.menu-panel{background:var(--paper);border-radius:18px;box-shadow:var(--shadow-lg);width:min(1080px,92vw);
+  max-height:88vh;overflow:hidden;display:flex;flex-direction:column;border:1.5px solid var(--tiff-pale)}
+.menu-hd{padding:16px 24px;border-bottom:1.5px solid var(--line);display:flex;align-items:center;gap:12px;
+  background:linear-gradient(100deg,var(--tiff-wash),var(--tiff-mist))}
+.menu-hd h2{font-family:var(--serif);font-size:19px;color:var(--accent-deep);flex:1}
+.menu-hd .x{width:30px;height:30px;border-radius:8px;background:var(--paper);border:1.5px solid var(--line-2);
+  font-size:16px;color:var(--ink-3);display:flex;align-items:center;justify-content:center}
+.menu-hd .x:hover{background:var(--withdraw-bg);color:var(--withdraw)}
+.menu-grid{padding:18px 24px;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.menu-item{text-align:left;padding:8px 12px;border-radius:9px;border:1.5px solid var(--line);background:var(--paper-2);
+  display:flex;gap:9px;align-items:center;transition:all .13s}
+.menu-item:hover{border-color:var(--tiff-3);background:var(--tiff-wash)}
+.menu-item .mi-n{font-family:var(--mono);font-size:11px;font-weight:800;color:var(--ink-4);min-width:20px}
+.menu-item .mi-t{font-size:12px;font-weight:600;color:var(--ink-2);line-height:1.25}
+.menu-item.tool{border-color:var(--tiff-3);background:var(--tiff-mist)}
+.menu-item.tool .mi-t{color:var(--accent-2);font-weight:700}
+.menu-item.tool .mi-n{color:var(--tiff-3)}
+.menu-item.tool::after{content:"▶";font-size:9px;color:var(--tiff-3);margin-left:auto}
+.menu-item.sec{grid-column:1/-1;background:transparent;border:none;pointer-events:none;padding:10px 4px 2px;
+  font-size:10.5px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--tiff-4)}
+.menu-item.active-slide{outline:2px solid var(--accent)}
+
+/* misc helpers */
+.row{display:flex;gap:16px}
+.col{display:flex;flex-direction:column}
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt20{margin-top:20px}
+.center{text-align:center}
+.hint-tag{font-size:12px;color:var(--ink-3);font-style:italic;display:flex;align-items:center;gap:7px}
+.hint-tag::before{content:"💡"}
+a.reflink{color:var(--accent);font-weight:700;text-decoration:none;border-bottom:1.5px dotted var(--tiff-3)}
+a.reflink:hover{color:var(--accent-2)}
+
+/* affective-assessment rows (built by JS) */
+.ac-scale-h{font-size:9.5px;font-weight:800;color:var(--ink-4);text-transform:uppercase;letter-spacing:.5px}
+.ac-row{display:flex;align-items:center;gap:12px;background:var(--tiff-wash);border:1px solid var(--line);border-radius:9px;padding:6px 12px}
+.ac-q{flex:1;font-size:12px;line-height:1.32;color:var(--ink-2)}
+.ac-qn{font-weight:800;color:var(--accent-2);margin-right:3px}
+.ac-q .rev{font-size:9px;font-weight:800;color:var(--affective);border:1px solid var(--affective);border-radius:5px;padding:0 4px;margin-left:5px;vertical-align:middle}
+.ac-opts{display:flex;gap:4px;flex-shrink:0}
+.ac-opt{width:29px;height:29px;border-radius:7px;border:1.5px solid var(--line-2);background:var(--paper);font-weight:800;font-size:12px;color:var(--ink-4);transition:all .12s}
+.ac-opt:hover{border-color:var(--tiff-3);color:var(--accent)}
+.ac-opt.on{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 2px 6px rgba(14,124,114,.35)}
+
+/* embeddedness grid */
+.em-h{font-size:11px;font-weight:800;color:var(--continuance-dp);text-align:center;text-transform:uppercase;letter-spacing:.3px}
+.em-dom{font-size:12.5px;font-weight:800;color:var(--ink)}
+.em-cell{display:flex;align-items:center;gap:9px}
+.em-cell input[type=range]{flex:1}
+.em-v{font-family:var(--mono);font-size:13px;font-weight:800;color:var(--continuance-dp);width:18px;text-align:right}
+
+/* EVLN quadrant */
+.ev-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:2px solid;
+  border-radius:12px;padding:10px;transition:all .15s}
+.ev-cell:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.ev-cell.on{box-shadow:0 0 0 3px rgba(14,124,114,.22),var(--shadow);transform:translateY(-2px)}
+.ev-em{font-size:29px;line-height:1}
+.ev-nm{font-family:var(--serif);font-size:19px;font-weight:800}
+.ev-tg{font-size:9.5px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.4px}
+
+/* matcher (used later) */
+.match-item{display:flex;align-items:center;gap:10px;background:var(--paper);border:1.5px solid var(--line-2);
+  border-radius:10px;padding:9px 13px;transition:all .13s;text-align:left;width:100%}
+.match-item:hover{border-color:var(--tiff-3);background:var(--tiff-wash)}
+.match-item.done{opacity:.5;pointer-events:none}
+.match-item .mi-ico{font-size:18px}
+.match-item .mi-tx{font-size:12.5px;color:var(--ink-2);line-height:1.35;flex:1}
+.term-chip{padding:6px 12px;border-radius:20px;font-weight:700;font-size:12px;background:var(--tiff-mist);
+  border:1.5px solid var(--tiff-pale);color:var(--accent-2);transition:all .13s;cursor:pointer}
+.term-chip:hover{border-color:var(--tiff-3);transform:translateY(-1px)}
+.term-chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* accessibility */
+:focus-visible{outline:3px solid var(--tiff-3);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="deck">
+    <div class="brandmark">
+      <span class="box"></span>
+      <span class="bt">Organizational Commitment<small>Organizational Behavior · Ch 3</small></span>
+    </div>
+    <div class="slides-wrap" id="slidesWrap">
+<!-- ============ SLIDE 1 · TITLE ============ -->
+<section class="slide active" id="s1" data-sec="Welcome">
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:26px">
+      <div style="width:58px;height:58px;border-radius:12px;background:var(--tiff);position:relative;box-shadow:0 8px 22px rgba(63,176,166,.45)">
+        <div style="position:absolute;left:50%;top:0;bottom:0;width:6px;transform:translateX(-50%);background:#fff;opacity:.9"></div>
+        <div style="position:absolute;top:50%;left:0;right:0;height:6px;transform:translateY(-50%);background:#fff;opacity:.9"></div>
+      </div>
+      <div style="text-align:left">
+        <div style="font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--tiff-4);font-weight:800">Organizational Behavior</div>
+        <div style="font-family:var(--serif);font-size:15px;color:var(--ink-3);font-style:italic">Improving Performance &amp; Commitment in the Workplace</div>
+      </div>
+    </div>
+    <div style="font-family:var(--serif);font-size:20px;color:var(--tiff-4);font-weight:700;letter-spacing:6px;margin-bottom:6px">CHAPTER&nbsp;THREE</div>
+    <h1 style="font-family:var(--serif);font-size:66px;line-height:1;font-weight:700;color:var(--ink);letter-spacing:-1.5px;margin-bottom:18px">Organizational <span style="color:var(--accent)">Commitment</span></h1>
+    <p style="font-size:17px;color:var(--ink-2);max-width:720px;line-height:1.55;margin-bottom:30px">Why do good employees stay — and why do they quietly slip away? A live, interactive walk-through of what makes people <em>want</em>, <em>need</em>, and feel they <em>ought</em> to remain.</p>
+    <div style="display:flex;gap:14px;align-items:center">
+      <span class="pill" style="font-size:13px;padding:6px 15px">12 hands-on tools you can run</span>
+      <span class="pill" style="font-size:13px;padding:6px 15px">45 slides · full chapter</span>
+    </div>
+    <div style="margin-top:34px;font-size:12.5px;color:var(--ink-3)">Press <b style="color:var(--accent)">→</b> or <b style="color:var(--accent)">Space</b> to begin · <b style="color:var(--accent)">☰ Slides</b> to jump anywhere</div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 2 · HOW TO USE ============ -->
+<section class="slide" id="s2" data-sec="How this deck works">
+  <div class="eyebrow"><span class="ey-txt">Read me first</span></div>
+  <h1 class="title">How this live demo works</h1>
+  <p class="subtitle">Everything runs right here in the slides. You never need to code, install, or open anything else.</p>
+  <div class="body-area">
+    <div class="grid g3" style="margin-bottom:18px">
+      <div class="card tiff"><span class="ic">🎛️</span><h3>Just tap and slide</h3><p>Every tool is built for non-technical users. Move a slider, press a button, or click a picture — the results update instantly. No source code is ever shown on screen.</p></div>
+      <div class="card tiff"><span class="ic">⌨️</span><h3>Move around easily</h3><p>Use the <b>→ ←</b> arrow keys or <b>Space</b> to change slides. The <b>☰ Slides</b> button opens a map of the whole chapter. Tool slides are marked in Tiffany blue.</p></div>
+      <div class="card tiff"><span class="ic">📶</span><h3>Works offline</h3><p>This is a single self-contained file. Share it, email it, or open it on any laptop — every simulation still runs, even with no internet.</p></div>
+    </div>
+    <div class="def"><span class="def-k">Format model</span> The structure of this deck follows the live-demo style of the reference presentation <a class="reflink" href="https://abhishekadile.github.io/CSCI_642/" target="_blank" rel="noopener">Efficient Transformer Training on TinyStories</a> — slides that carry runnable demos inline. Here, the demos illustrate the ideas of Organizational Commitment instead of machine learning.</div>
+    <div class="hint-tag mt16">Look for the <span class="live-badge" style="margin:0 4px"><span class="dot"></span>Interactive tool</span> badge — that slide has something you can play with.</div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 3 · LEARNING GOALS ============ -->
+<section class="slide" id="s3" data-sec="Learning goals">
+  <div class="eyebrow"><span class="ey-txt">What you'll be able to answer</span></div>
+  <h1 class="title">Six questions this chapter answers</h1>
+  <div class="body-area">
+    <div class="grid g2" style="gap:12px">
+      <div class="card"><h3 style="display:flex;align-items:center;gap:9px"><span class="lg-tag">3.1</span>Commitment &amp; withdrawal</h3><p>What is organizational commitment? What is withdrawal behavior? How are the two connected?</p></div>
+      <div class="card"><h3 style="display:flex;align-items:center;gap:9px"><span class="lg-tag">3.2</span>Three types</h3><p>What are the three types of organizational commitment, and how do they differ?</p></div>
+      <div class="card"><h3 style="display:flex;align-items:center;gap:9px"><span class="lg-tag">3.3</span>Four responses</h3><p>What are the four primary responses to negative events at work?</p></div>
+      <div class="card"><h3 style="display:flex;align-items:center;gap:9px"><span class="lg-tag">3.4</span>Forms of withdrawal</h3><p>What are examples of psychological and physical withdrawal, and how do the forms relate to each other?</p></div>
+      <div class="card"><h3 style="display:flex;align-items:center;gap:9px"><span class="lg-tag">3.5</span>Workplace trends</h3><p>What trends are affecting organizational commitment in today's organizations?</p></div>
+      <div class="card"><h3 style="display:flex;align-items:center;gap:9px"><span class="lg-tag">3.6</span>Fostering commitment</h3><p>How can organizations foster a sense of commitment among employees?</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 4 · WHERE IT FITS ============ -->
+<section class="slide" id="s4" data-sec="Where commitment fits">
+  <div class="eyebrow"><span class="lg-tag">3.1</span><span class="ey-txt">The big picture</span></div>
+  <h1 class="title">Commitment sits beside job performance</h1>
+  <p class="subtitle">In the integrative model of OB, commitment is one of the two <b>individual outcomes</b> — the results everything else drives toward.</p>
+  <div class="body-area">
+    <div class="two-col">
+      <div>
+        <p style="margin-bottom:14px">It's not enough to hire talented people who perform well. You also have to <b>keep them</b> long enough for the organization to benefit from their efforts. That is exactly what organizational commitment captures.</p>
+        <ul class="tick">
+          <li><b>Performance</b> asks: is the work getting done well?</li>
+          <li><b>Commitment</b> asks: will this person still be here to do it tomorrow?</li>
+        </ul>
+        <div class="def mt16"><span class="def-k">Why start here?</span> Losing a talented employee just as they hit their stride is one of the most costly and demoralizing things an organization can face — so the journey begins with keeping people.</div>
+      </div>
+      <div class="col" style="gap:12px">
+        <div class="card" style="border-color:var(--tiff-3);background:var(--tiff-wash)">
+          <div style="font-size:10.5px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--tiff-4);margin-bottom:10px">Individual Outcomes</div>
+          <div style="display:flex;gap:10px">
+            <div style="flex:1;background:var(--paper);border:1.5px solid var(--line-2);border-radius:10px;padding:12px;text-align:center">
+              <div style="font-size:22px">📈</div><div style="font-weight:700;font-size:13px;color:var(--ink);margin-top:4px">Job Performance</div><div style="font-size:11px;color:var(--ink-3)">Chapter 2</div>
+            </div>
+            <div style="flex:1;background:var(--accent);border-radius:10px;padding:12px;text-align:center;box-shadow:0 6px 16px rgba(14,124,114,.3)">
+              <div style="font-size:22px">💠</div><div style="font-weight:800;font-size:13px;color:#fff;margin-top:4px">Organizational Commitment</div><div style="font-size:11px;color:var(--tiff-pale)">You are here</div>
+            </div>
+          </div>
+        </div>
+        <div class="callout">Every remaining chapter closes by explaining how its topic feeds these two outcomes. Commitment is a thread running through the whole course.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 5 · LYFT VIGNETTE ============ -->
+<section class="slide" id="s5" data-sec="Opening case: Lyft">
+  <div class="eyebrow"><span class="lg-tag">3.1</span><span class="ey-txt">Opening case</span></div>
+  <h1 class="title">"I love this company because of what it stands for"</h1>
+  <div class="body-area">
+    <div class="two-col">
+      <div>
+        <div class="vignette">
+          <div class="vq">"So now it's all about the brand and experience."</div>
+          <div class="vc">— John Zimmer, Lyft president, on what separates two ride-share companies with nearly identical technology and pricing.</div>
+        </div>
+        <p class="mt16">From the start, Lyft's brand was more <b>driver-focused</b> than Uber's — riders sat up front, fist-bumped drivers, and the app let riders tip from day one. Surveys show drivers are happier working for Lyft, and driving for it is slightly more lucrative.</p>
+      </div>
+      <div class="col" style="gap:14px">
+        <div class="stat-row">
+          <div class="stat"><span class="num">$377</span><span class="lbl">Avg. monthly earnings — Lyft driver</span></div>
+          <div class="stat"><span class="num">$364</span><span class="lbl">Avg. monthly earnings — Uber driver</span></div>
+        </div>
+        <div class="callout"><b>The looming test:</b> Lyft's next big initiative is driverless cars. Could you stay attached to an employer that is taking active steps to eliminate your job? That tension is what this whole chapter is about.</div>
+        <div class="hint-tag">We'll return to Lyft — and to a real study on "STARA" fear — in the closing case.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 6 · WHY IT MATTERS ============ -->
+<section class="slide" id="s6" data-sec="Why commitment matters">
+  <div class="eyebrow"><span class="lg-tag">3.1</span><span class="ey-txt">The cost of turnover</span></div>
+  <h1 class="title">People move — a lot</h1>
+  <p class="subtitle">Turnover isn't a rare crisis. It's a constant background rate that quietly drains organizations.</p>
+  <div class="body-area">
+    <div class="stat-row" style="margin-bottom:18px">
+      <div class="stat"><span class="num">10.8</span><span class="lbl">Jobs the average American holds between ages 18 and 42 (U.S. Bureau of Labor Statistics)</span></div>
+      <div class="stat"><span class="num">~16%</span><span class="lbl">Overall turnover ("attrition") rate across all U.S. industries</span></div>
+      <div class="stat"><span class="num">60%</span><span class="lbl">Of employees say they think about looking for another job</span></div>
+    </div>
+    <div class="two-col">
+      <div>
+        <p>Voluntary turnover — when the people you <b>want to keep</b> choose to leave — is the main focus of this chapter. (We'll touch involuntary turnover later, with layoffs and downsizing.)</p>
+        <div class="def mt12"><span class="def-k">Attrition</span> The steady, ongoing loss of employees over time. Even a "normal" 16% rate means nearly one in six people turning over every year.</div>
+      </div>
+      <div class="callout"><b>Put yourself in the owner's chair.</b> You recruit a graduate, sell them on your company, mentor them, show them the ropes — and just as they're about to pay off, they leave for a competitor. Now multiply that across a whole workforce.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 7 · TOOL 1 · TURNOVER COST ============ -->
+<section class="slide" id="s7" data-tool="1" data-sec="Tool · Turnover Cost Calculator">
+  <div class="eyebrow"><span class="lg-tag">3.1</span><span class="ey-txt">Interactive tool 1 of 12</span><span class="live-badge"><span class="dot"></span>Interactive tool</span></div>
+  <h1 class="title" style="font-size:33px">What does losing one employee really cost?</h1>
+  <div class="tool">
+    <div class="tool-head"><span class="th-ic">💸</span><span class="tool-title">Turnover Cost Calculator</span><span class="tool-hint">Type a salary, slide the estimate</span></div>
+    <div class="tool-body">
+      <div class="controls" style="width:310px;flex-shrink:0">
+        <div>
+          <div class="ctrl-lbl">Employee's annual salary</div>
+          <input type="number" id="tcSalary" value="60000" min="10000" max="500000" step="1000">
+        </div>
+        <div>
+          <div class="ctrl-lbl">Replacement cost <span class="val" id="tcPctVal">150%</span></div>
+          <input type="range" id="tcPct" min="90" max="200" value="150" step="5">
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--ink-4);margin-top:4px"><span>90% (low)</span><span>200% (high)</span></div>
+        </div>
+        <div class="def small">Studies estimate replacing someone costs between <b>90%</b> and <b>200%</b> of their annual salary once every hidden cost is counted.</div>
+        <div>
+          <div class="ctrl-lbl">If this happens across a team of <span class="val" id="tcTeamVal">10</span></div>
+          <input type="range" id="tcTeam" min="1" max="100" value="10" step="1">
+        </div>
+      </div>
+      <div class="col" style="flex:1;gap:12px;min-width:0">
+        <div class="readout" style="display:flex;align-items:center;gap:22px">
+          <div><div class="r-lbl">Cost to replace this one person</div><div class="r-big" id="tcCost">$90,000</div></div>
+          <div style="border-left:2px solid var(--tiff-pale);padding-left:22px"><div class="r-lbl">Across the whole team</div><div class="r-big" id="tcTeamCost" style="color:var(--withdraw)">$900,000</div></div>
+        </div>
+        <div style="flex:1;min-height:0">
+          <div class="r-lbl" style="margin-bottom:8px">Where the money goes</div>
+          <div id="tcBreak" style="display:flex;flex-direction:column;gap:9px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 8 · DEFINITIONS ============ -->
+<section class="slide" id="s8" data-sec="Two key definitions">
+  <div class="eyebrow"><span class="lg-tag">3.1</span><span class="ey-txt">The two core ideas</span></div>
+  <h1 class="title">Commitment pulls you in. Withdrawal pushes you out.</h1>
+  <div class="body-area">
+    <div class="grid g2" style="gap:20px;margin-bottom:16px">
+      <div class="card" style="border-color:var(--commit);background:var(--commit-bg)">
+        <h3 style="color:#2b7a5c">💠 Organizational commitment</h3>
+        <p style="font-size:14px">The desire on the part of an employee to <b>remain a member</b> of the organization. It's what makes someone stay (be retained) rather than leave for another job.</p>
+      </div>
+      <div class="card" style="border-color:var(--withdraw);background:var(--withdraw-bg)">
+        <h3 style="color:#b7443c">🚪 Withdrawal behavior</h3>
+        <p style="font-size:14px">A set of actions employees perform to <b>avoid the work situation</b> — behaviors that may eventually build up until they quit the organization.</p>
+      </div>
+    </div>
+    <div class="def"><span class="def-k">The relationship</span> Commitment and withdrawal are two ends of one continuum. Employees who are committed pull toward staying; those who withdraw drift toward leaving. The more of one, the less of the other.</div>
+    <p class="mt16 center" style="font-size:14px;color:var(--ink-3)">The next tool lets you slide between those two extremes and watch what an employee looks like at each point. <b style="color:var(--accent)">→</b></p>
+  </div>
+</section>
+
+<!-- ============ SLIDE 9 · TOOL 2 · CONTINUUM ============ -->
+<section class="slide" id="s9" data-tool="2" data-sec="Tool · Commitment–Withdrawal Continuum">
+  <div class="eyebrow"><span class="lg-tag">3.1</span><span class="ey-txt">Interactive tool 2 of 12 · Figure 3-1</span><span class="live-badge"><span class="dot"></span>Interactive tool</span></div>
+  <h1 class="title" style="font-size:33px">The Commitment–Withdrawal continuum</h1>
+  <div class="tool">
+    <div class="tool-head"><span class="th-ic">↔️</span><span class="tool-title">Slide an employee from committed to checked-out</span><span class="tool-hint">Drag the slider</span></div>
+    <div class="tool-body col">
+      <div style="text-align:center">
+        <canvas id="cwCanvas" width="1120" height="150"></canvas>
+      </div>
+      <div style="display:flex;align-items:center;gap:18px">
+        <span style="font-weight:800;color:var(--commit);font-size:13px;white-space:nowrap">◀ High commitment</span>
+        <input type="range" id="cwRange" min="0" max="100" value="20" step="1" style="flex:1">
+        <span style="font-weight:800;color:var(--withdraw);font-size:13px;white-space:nowrap">High withdrawal ▶</span>
+      </div>
+      <div class="readout" id="cwState" style="display:flex;gap:18px;align-items:center">
+        <div id="cwFace" style="font-size:40px">😊</div>
+        <div><div class="r-lbl" id="cwZone">Green end of the continuum</div><div class="r-txt" id="cwDesc">This employee shows far more commitment than withdrawal — engaged, present, and likely to stay.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- ============ SLIDE 10 · WHAT DOES COMMITTED MEAN ============ -->
+<section class="slide" id="s10" data-sec="What does 'committed' mean?">
+  <div class="eyebrow"><span class="lg-tag">3.2</span><span class="ey-txt">A thought experiment</span></div>
+  <h1 class="title">Imagine you get the offer</h1>
+  <div class="body-area">
+    <div class="def" style="font-size:15px;padding:16px 20px;margin-bottom:18px"><span class="def-k">The scenario</span> You've worked full-time at your company for about five years. It gave you your start, and you've enjoyed it. Your salary let you buy a home in a good school district — which matters, because you have one young child and another on the way. Then a competing firm offers you a similar position. <b>What runs through your mind?</b></div>
+    <p style="margin-bottom:12px">If you made a list of reasons to stay, the reasons would fall into <b>three very different buckets</b> — and understanding those buckets is the key to understanding commitment.</p>
+    <div class="grid g3">
+      <div class="type-card aff"><div class="tc-top"><span class="tc-em">❤️</span><div><div class="tc-name">Emotion</div><div class="tc-sub" style="color:var(--affective-dp)">Friendships · culture · enjoyment</div></div></div><div class="tc-body">"I'd genuinely miss the people and the place."</div></div>
+      <div class="type-card con"><div class="tc-top"><span class="tc-em">⚖️</span><div><div class="tc-name">Cost</div><div class="tc-sub" style="color:var(--continuance-dp)">Salary · benefits · uprooting a family</div></div></div><div class="tc-body">"Leaving would cost me too much."</div></div>
+      <div class="type-card nor"><div class="tc-top"><span class="tc-em">🤝</span><div><div class="tc-name">Obligation</div><div class="tc-sub" style="color:var(--normative-dp)">Debts owed to a boss or company</div></div></div><div class="tc-body">"After all they've done, I owe them."</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 11 · THREE TYPES OVERVIEW ============ -->
+<section class="slide" id="s11" data-sec="The three types (Table 3-1)">
+  <div class="eyebrow"><span class="lg-tag">3.2</span><span class="ey-txt">Table 3-1</span></div>
+  <h1 class="title">Want to · Need to · Ought to</h1>
+  <p class="subtitle">The three types of commitment differ by <b>where the desire to stay comes from</b>.</p>
+  <div class="body-area">
+    <div class="grid g3">
+      <div class="type-card aff">
+        <div class="tc-top"><span class="tc-em">❤️</span><div><div class="tc-name">Affective</div><div class="tc-sub" style="color:var(--affective-dp)">Emotion-based</div></div></div>
+        <div class="tc-body">A desire to remain because of an <b>emotional attachment</b> to, and involvement with, the organization.</div>
+        <div class="tc-key">You stay because you <em style="color:var(--affective-dp)">want</em> to.</div>
+      </div>
+      <div class="type-card con">
+        <div class="tc-top"><span class="tc-em">⚖️</span><div><div class="tc-name">Continuance</div><div class="tc-sub" style="color:var(--continuance-dp)">Cost-based</div></div></div>
+        <div class="tc-body">A desire to remain because of an <b>awareness of the costs</b> associated with leaving.</div>
+        <div class="tc-key">You stay because you <em style="color:var(--continuance-dp)">need</em> to.</div>
+      </div>
+      <div class="type-card nor">
+        <div class="tc-top"><span class="tc-em">🤝</span><div><div class="tc-name">Normative</div><div class="tc-sub" style="color:var(--normative-dp)">Obligation-based</div></div></div>
+        <div class="tc-body">A desire to remain because of a <b>feeling of obligation</b> to the organization.</div>
+        <div class="tc-key">You stay because you <em style="color:var(--normative-dp)">ought</em> to.</div>
+      </div>
+    </div>
+    <div class="def mt20"><span class="def-k">Leaving = a feeling</span> One quick test: imagine leaving anyway. Affective loss feels like <b>sadness</b>. Continuance loss feels like <b>anxiety</b>. Normative loss feels like <b>guilt</b>.</div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 12 · TOOL 3 · SORTER ============ -->
+<section class="slide" id="s12" data-tool="3" data-sec="Tool · Sort the Reasons">
+  <div class="eyebrow"><span class="lg-tag">3.2</span><span class="ey-txt">Interactive tool 3 of 12</span><span class="live-badge"><span class="dot"></span>Interactive tool</span></div>
+  <h1 class="title" style="font-size:33px">Which type of commitment is this?</h1>
+  <div class="tool">
+    <div class="tool-head"><span class="th-ic">🗂️</span><span class="tool-title">Sort the Reasons game</span><span class="tool-hint">Read the thought, pick a bucket</span></div>
+    <div class="tool-body col" style="justify-content:center">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-size:12px;font-weight:700;color:var(--ink-3)">Statement <span id="ttNum" style="font-family:var(--mono);color:var(--accent)">1</span> of 9</div>
+        <div style="font-size:12px;font-weight:700;color:var(--ink-3)">Score: <span id="ttScore" style="font-family:var(--mono);color:var(--accent);font-size:15px">0</span> / 9</div>
+      </div>
+      <div id="ttStatement" style="background:var(--tiff-wash);border:1.5px solid var(--tiff-pale);border-radius:14px;padding:24px 28px;font-family:var(--serif);font-size:21px;line-height:1.4;color:var(--ink);text-align:center;min-height:96px;display:flex;align-items:center;justify-content:center">"Some of my best friends work in my office… I'd miss them if I left."</div>
+      <div class="grid g3" id="ttButtons" style="gap:14px">
+        <button class="btn ghost tt-choice" data-c="aff" style="flex-direction:column;padding:14px;border-color:#f0bcc5;background:var(--affective-bg)"><span style="font-size:24px">❤️</span><span style="font-weight:800;color:var(--affective-dp);font-size:14px">Affective</span><span style="font-size:11px;color:var(--affective-dp)">I <em>want</em> to stay</span></button>
+        <button class="btn ghost tt-choice" data-c="con" style="flex-direction:column;padding:14px;border-color:#eed9a8;background:var(--continuance-bg)"><span style="font-size:24px">⚖️</span><span style="font-weight:800;color:var(--continuance-dp);font-size:14px">Continuance</span><span style="font-size:11px;color:var(--continuance-dp)">I <em>need</em> to stay</span></button>
+        <button class="btn ghost tt-choice" data-c="nor" style="flex-direction:column;padding:14px;border-color:#cfc9ef;background:var(--normative-bg)"><span style="font-size:24px">🤝</span><span style="font-weight:800;color:var(--normative-dp);font-size:14px">Normative</span><span style="font-size:11px;color:var(--normative-dp)">I <em>ought</em> to stay</span></button>
+      </div>
+      <div id="ttFeedback" style="min-height:40px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:14px;font-weight:600"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 13 · DRIVERS + FOCI ============ -->
+<section class="slide" id="s13" data-sec="Drivers & foci (Figure 3-2)">
+  <div class="eyebrow"><span class="lg-tag">3.2</span><span class="ey-txt">Figure 3-2</span></div>
+  <h1 class="title">Committed… but to whom?</h1>
+  <p class="subtitle">The three types combine into overall commitment — but people aren't only committed to "the company."</p>
+  <div class="body-area">
+    <div class="two-col">
+      <div>
+        <p style="margin-bottom:14px">Different people weigh the three types differently. Some are rational and cost-focused (continuance); others go on "feel" (affective). The mix even shifts across a career — affective reasons early, continuance reasons once you start a family.</p>
+        <div class="def"><span class="def-k">Focus of commitment</span> The various people, places, and things that inspire a desire to remain — your team, your manager, top management, your department, specific coworkers, or the company as a whole.</div>
+        <p class="mt12">You might stay because you're attached to your <b>team</b>, worried about losing the company's <b>benefits</b>, and feel loyal to your <b>manager</b> — three types, three different targets, all at once.</p>
+      </div>
+      <div class="card" style="border-color:var(--tiff-3);background:var(--tiff-wash);align-self:center">
+        <div style="font-size:10.5px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--tiff-4);margin-bottom:12px">Felt in reference to your…</div>
+        <div class="grid g2" style="gap:8px">
+          <div class="pill" style="text-align:center;padding:9px">🏢 Company</div>
+          <div class="pill" style="text-align:center;padding:9px">👔 Top management</div>
+          <div class="pill" style="text-align:center;padding:9px">🗄️ Department</div>
+          <div class="pill" style="text-align:center;padding:9px">🧑‍💼 Manager</div>
+          <div class="pill" style="text-align:center;padding:9px">👥 Work team</div>
+          <div class="pill" style="text-align:center;padding:9px">🙋 Specific coworkers</div>
+        </div>
+        <div style="text-align:center;margin-top:12px;font-size:12px;color:var(--ink-3)">↓ these roll up into ↓</div>
+        <div style="background:var(--accent);color:#fff;border-radius:10px;padding:11px;text-align:center;font-weight:800;font-size:14px;margin-top:8px">Overall Organizational Commitment</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 14 · AFFECTIVE DEEP DIVE ============ -->
+<section class="slide" id="s14" data-sec="Affective commitment">
+  <div class="eyebrow"><span class="lg-tag">3.2</span><span class="ey-txt">Affective commitment · the one managers want</span></div>
+  <h1 class="title" style="color:var(--affective-dp)">❤️ You'd feel <em style="color:var(--affective-dp)">sadness</em> if you left</h1>
+  <div class="body-area">
+    <div class="two-col">
+      <div>
+        <p>Affectively committed employees <b>identify with</b> the organization, accept its goals and values, and view membership as part of who they are. When a manager says "she's committed" or "he's loyal," this is usually what they mean.</p>
+        <div class="callout mt12"><b>It shows up as "going the extra mile."</b> Emotionally committed people do more citizenship behaviors — helping, sportsmanship, boosterism. A meta-analysis of 22 studies (6,000+ people) found a moderately strong link between affective commitment and citizenship behavior.</div>
+      </div>
+      <div class="col" style="gap:12px">
+        <div class="card" style="border-color:#f0bcc5;background:var(--affective-bg)">
+          <h3 style="color:var(--affective-dp)">Two models of how bonds drive it</h3>
+          <ul class="tick" style="margin-top:4px">
+            <li style="padding-left:24px"><b style="color:var(--affective-dp)">Erosion model:</b> employees with <b>fewer bonds</b> are most likely to quit.</li>
+            <li style="padding-left:24px"><b style="color:var(--affective-dp)">Social influence model:</b> people linked to "leavers" become <b>more likely to leave</b> too — commitment loss spreads like a contagion.</li>
+          </ul>
+        </div>
+        <div class="hint-tag">The next tool draws a real social network so you can watch both models in action.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 15 · TOOL 4 · SOCIAL NETWORK ============ -->
+<section class="slide" id="s15" data-tool="4" data-sec="Tool · Social Network Simulator">
+  <div class="eyebrow"><span class="lg-tag">3.2</span><span class="ey-txt">Interactive tool 4 of 12 · Figure 3-3</span><span class="live-badge"><span class="dot"></span>Interactive tool</span></div>
+  <h1 class="title" style="font-size:31px">Social network: erosion &amp; contagion</h1>
+  <div class="tool">
+    <div class="tool-head"><span class="th-ic">🕸️</span><span class="tool-title">Watch commitment spread — and slip away</span><span class="tool-hint">Click a person, or press a button</span></div>
+    <div class="tool-body">
+      <div class="viz" style="flex:1.3"><canvas id="snCanvas" width="620" height="440"></canvas></div>
+      <div class="controls" style="width:290px;flex-shrink:0">
+        <div class="def small">Each circle is a coworker. <b>Thicker lines = stronger bonds</b> (more frequent, deeper communication).</div>
+        <div class="btn-row" style="flex-direction:column">
+          <button class="btn" id="snErosion" style="width:100%">🔍 Show who's most at risk (Erosion)</button>
+          <button class="btn ghost" id="snReset" style="width:100%">↺ Reset the network</button>
+        </div>
+        <div class="def small" style="background:var(--affective-bg);border-color:#f0bcc5"><b style="color:var(--affective-dp)">Try this:</b> click the person in the middle (the "node" with five connections) and watch how far the loss of one central, well-connected employee can ripple.</div>
+        <div class="readout" style="min-height:70px"><div class="r-lbl" id="snCapTitle">Ready</div><div class="r-txt" id="snCaption">Click any coworker to simulate them leaving, then watch their connections become more likely to leave too.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 16 · FOSTERING CONNECTION ============ -->
+<section class="slide" id="s16" data-sec="Helping employees connect">
+  <div class="eyebrow"><span class="lg-tag">3.2</span><span class="ey-txt">Affective commitment in practice</span></div>
+  <h1 class="title">Smart companies help people bond</h1>
+  <p class="subtitle">If losing bonds drives people out, building bonds keeps them in.</p>
+  <div class="body-area">
+    <div class="grid g2" style="gap:20px">
+      <div class="card" style="border-color:#f0bcc5;background:var(--affective-bg)">
+        <h3 style="color:var(--affective-dp)">🎱 SAS · Cary, North Carolina</h3>
+        <p>The software company surrounds work with things that bring people together: a billiard hall; intramural tennis, baseball, and volleyball; pool and fitness facilities — even an on-site hair salon.</p>
+      </div>
+      <div class="card" style="border-color:#f0bcc5;background:var(--affective-bg)">
+        <h3 style="color:var(--affective-dp)">💬 Sabre Holdings · "Sabre Town"</h3>
+        <p>An internal social network — more work-focused than Facebook — with profiles of skills and interests. One group, <b>Mom2Mom</b>, lets employees swap advice on day care, pediatricians, and work–family balance.</p>
+      </div>
+    </div>
+    <div class="def mt20"><span class="def-k">The logic</span> Every new friendship at work is another bond on the network diagram — another reason the erosion model won't apply to that person, and another line the contagion has to cross.</div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 17 · TOOL 5 · AFFECTIVE ASSESSMENT ============ -->
+<section class="slide" id="s17" data-tool="5" data-sec="Tool · Affective Commitment Assessment">
+  <div class="eyebrow"><span class="lg-tag">3.2</span><span class="ey-txt">Interactive tool 5 of 12 · OB Assessments</span><span class="live-badge"><span class="dot"></span>Interactive tool</span></div>
+  <h1 class="title" style="font-size:31px">How emotionally attached are you?</h1>
+  <div class="tool">
+    <div class="tool-head"><span class="th-ic">📝</span><span class="tool-title">Affective Commitment Self-Assessment</span><span class="tool-hint">Rate each line for your current or last job</span></div>
+    <div class="tool-body">
+      <div style="flex:1.5;min-width:0;display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;justify-content:flex-end;gap:0;padding-right:2px">
+          <div style="display:flex;gap:4px"><span class="ac-scale-h">Disagree</span><span style="width:170px"></span><span class="ac-scale-h">Agree</span></div>
+        </div>
+        <div id="acRows" style="display:flex;flex-direction:column;gap:7px"></div>
+      </div>
+      <div class="col" style="width:250px;flex-shrink:0;gap:12px">
+        <div class="readout center"><div class="r-lbl">Your affective commitment</div><div class="r-big" id="acScore" style="font-size:44px">—</div><div style="font-size:11px;color:var(--ink-4)">out of a possible 30</div></div>
+        <div id="acInterp" style="background:var(--tiff-mist);border:1.5px solid var(--tiff-pale);border-radius:12px;padding:13px 15px;font-size:12.5px;line-height:1.5;color:var(--ink-2)">Answer all six statements to see where you land. A score of <b>20+</b> signals a strong emotional attachment.</div>
+        <button class="btn ghost sm" id="acReset">↺ Clear answers</button>
+        <div class="source" style="margin-top:auto">Scale adapted from Allen &amp; Meyer (1990), <i>Journal of Occupational Psychology</i>.</div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- ============ SLIDE 18 · CONTINUANCE DEEP DIVE ============ -->
+<section class="slide" id="s18" data-sec="Continuance commitment">
+  <div class="eyebrow"><span class="lg-tag">3.2</span><span class="ey-txt">Continuance commitment · the calculating one</span></div>
+  <h1 class="title" style="color:var(--continuance-dp)">⚖️ You'd feel <em style="color:var(--continuance-dp)">anxiety</em> if you left</h1>
+  <div class="body-area">
+    <div class="two-col">
+      <div>
+        <p>Continuance commitment exists when there's a <b>profit in staying and a cost in leaving</b>. Two things push it up:</p>
+        <ul class="tick" style="margin-top:12px">
+          <li><b>Total investment</b> — years spent mastering the "ins and outs" of a role. Leave, and you start over on the learning curve, wasting that effort.</li>
+          <li><b>Lack of alternatives</b> — if you have nowhere else to go (weak job market, hard-to-transfer skills), the need to stay is higher.</li>
+        </ul>
+      </div>
+      <div class="col" style="gap:12px">
+        <div class="callout"><b>A passive kind of loyalty.</b> Nobody likes feeling "stuck." So unlike affective commitment, continuance commitment shows <b>no statistical link</b> to citizenship behavior or job performance. It keeps people in their seats — not necessarily engaged.</div>
+        <div class="def"><span class="def-k">The nuance</span> Continuance reasons often center on <b>personal and family</b> life — spouse's job, kids' schools, a mortgage — not just the workplace itself.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 19 · TOOL 6 · EMBEDDEDNESS ============ -->
+<section class="slide" id="s19" data-tool="6" data-sec="Tool · Embeddedness Calculator">
+  <div class="eyebrow"><span class="lg-tag">3.2</span><span class="ey-txt">Interactive tool 6 of 12 · Table 3-2</span><span class="live-badge"><span class="dot"></span>Interactive tool</span></div>
+  <h1 class="title" style="font-size:31px">How embedded are you?</h1>
+  <div class="tool">
+    <div class="tool-head"><span class="th-ic">⚓</span><span class="tool-title">Embeddedness Calculator</span><span class="tool-hint">Slide each root deeper or shallower</span></div>
+    <div class="tool-body">
+      <div style="flex:1.4;min-width:0">
+        <div style="display:grid;grid-template-columns:90px 1fr 1fr 1fr;gap:8px 14px;align-items:center">
+          <div></div>
+          <div class="em-h">🔗 Links</div><div class="em-h">🧩 Fit</div><div class="em-h">💎 Sacrifice</div>
+          <div class="em-dom">🏢 Organization</div>
+          <div class="em-cell"><input type="range" id="emLo" min="0" max="10" value="5"><span class="em-v" id="emLoV">5</span></div>
+          <div class="em-cell"><input type="range" id="emFo" min="0" max="10" value="5"><span class="em-v" id="emFoV">5</span></div>
+          <div class="em-cell"><input type="range" id="emSo" min="0" max="10" value="5"><span class="em-v" id="emSoV">5</span></div>
+          <div class="em-dom">🏘️ Community</div>
+          <div class="em-cell"><input type="range" id="emLc" min="0" max="10" value="5"><span class="em-v" id="emLcV">5</span></div>
+          <div class="em-cell"><input type="range" id="emFc" min="0" max="10" value="5"><span class="em-v" id="emFcV">5</span></div>
+          <div class="em-cell"><input type="range" id="emSc" min="0" max="10" value="5"><span class="em-v" id="emScV">5</span></div>
+        </div>
+        <div class="def small mt16"><b>Links</b> — connections to people &amp; teams · <b>Fit</b> — how well the job &amp; town suit you · <b>Sacrifice</b> — what you'd give up by leaving.</div>
+      </div>
+      <div class="col" style="width:260px;flex-shrink:0;gap:12px">
+        <div class="readout center"><div class="r-lbl">Embeddedness</div><div class="r-big" id="emTotal">30</div><div style="font-size:11px;color:var(--ink-4)">out of 60</div></div>
+        <div style="background:var(--tiff-mist);border:1.5px solid var(--tiff-pale);border-radius:12px;padding:10px 12px">
+          <div style="font-size:11px;font-weight:800;color:var(--ink-3);margin-bottom:8px">ANCHOR DEPTH</div>
+          <div style="height:14px;background:var(--paper);border-radius:8px;overflow:hidden;border:1px solid var(--line-2)"><div id="emMeter" style="height:100%;width:50%;background:linear-gradient(90deg,var(--continuance),var(--continuance-dp));transition:width .3s"></div></div>
+          <div id="emLevel" style="font-weight:800;font-size:15px;color:var(--continuance-dp);margin-top:9px;text-align:center">Moderately embedded</div>
+        </div>
+        <div id="emDesc" style="font-size:12px;line-height:1.5;color:var(--ink-2)">More embeddedness = more reasons you <em>need</em> to stay — and more anxiety at the thought of leaving.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 20 · CONTINUANCE EXAMPLE ============ -->
+<section class="slide" id="s20" data-sec="Continuance in practice: Alcon">
+  <div class="eyebrow"><span class="lg-tag">3.2</span><span class="ey-txt">Continuance commitment in practice</span></div>
+  <h1 class="title">Make the "nest egg" too good to leave</h1>
+  <div class="body-area">
+    <div class="two-col">
+      <div>
+        <p>Alcon Labs, a Fort Worth eye-care leader, enjoys a voluntary turnover rate of <b>under 2%</b>. A big reason: an unusually generous benefits package that makes leaving expensive.</p>
+        <div class="def mt16"><span class="def-k">The math</span> Alcon matches <b>240%</b> of employee 401(k) contributions (up to 5% of pay). Contribute $500 in a month, and Alcon adds <b>$1,200</b>. That more than doubles most companies' most generous rates.</div>
+        <p class="mt12">Employees would feel real anxiety about walking away from a benefit like that — which is exactly continuance commitment at work.</p>
+      </div>
+      <div class="col" style="justify-content:center;gap:14px">
+        <div class="stat" style="background:var(--continuance-bg);border-color:#eed9a8"><span class="num" style="color:var(--continuance-dp)">&lt;2%</span><span class="lbl">Alcon's voluntary turnover rate</span></div>
+        <div class="stat" style="background:var(--continuance-bg);border-color:#eed9a8"><span class="num" style="color:var(--continuance-dp)">240%</span><span class="lbl">401(k) match on the first 5% of pay</span></div>
+        <div class="readout center" style="background:var(--continuance-bg);border-color:#eed9a8"><div class="r-lbl">Your $500 becomes</div><div class="r-big" style="color:var(--continuance-dp)">$1,700</div><div style="font-size:11px;color:var(--continuance-dp)">$500 you + $1,200 Alcon</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 21 · NORMATIVE DEEP DIVE ============ -->
+<section class="slide" id="s21" data-sec="Normative commitment">
+  <div class="eyebrow"><span class="lg-tag">3.2</span><span class="ey-txt">Normative commitment · the dutiful one</span></div>
+  <h1 class="title" style="color:var(--normative-dp)">🤝 You'd feel <em style="color:var(--normative-dp)">guilt</em> if you left</h1>
+  <div class="body-area">
+    <div class="two-col">
+      <div>
+        <p>Normative commitment exists when staying feels like the <b>"right" or moral</b> thing to do. It can come from a personal work philosophy, or from being socialized early to believe long-term loyalty is the norm.</p>
+        <div class="def mt12"><span class="def-k">Two ways to build it</span> (1) Create a sense that employees are <b>in the organization's debt</b> — e.g., paying for their tuition or training. (2) Become a <b>charitable organization</b> people are proud of.</div>
+      </div>
+      <div class="callout" style="align-self:center"><b>Would you feel a little guilty?</b> Imagine your employer paid your tuition, sponsored your training, and gave you stretch assignments that grew your skills — and then you took the very first outside offer that came along. That twinge is normative commitment.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 22 · NORMATIVE IN PRACTICE ============ -->
+<section class="slide" id="s22" data-sec="Normative in practice: volunteering">
+  <div class="eyebrow"><span class="lg-tag">3.2</span><span class="ey-txt">Normative commitment in practice</span></div>
+  <h1 class="title">Doing good builds obligation</h1>
+  <div class="body-area">
+    <div class="two-col">
+      <div>
+        <div class="def"><span class="def-k">Volunteering</span> The giving of time or skills during a planned activity for a nonprofit or charitable group.</div>
+        <p class="mt12">Far from distracting employees, volunteering makes them <b>more engaged</b> in their work, and colleagues give them "credit" for it. Charitable activity generates goodwill, attracts recruits, and deepens normative commitment — especially for younger, more charitably minded generations.</p>
+      </div>
+      <div class="card" style="border-color:#cfc9ef;background:var(--normative-bg);align-self:center">
+        <h3 style="color:var(--normative-dp)">📺 Comcast Cares Day</h3>
+        <p>What began as 50 employees at a local charity event grew to <b>60,500</b> employees, families, and volunteers working with nonprofits in one recent year — planting gardens, cleaning riverbanks, and more.</p>
+        <div class="pill" style="margin-top:10px;background:var(--normative-bg);border-color:#cfc9ef;color:var(--normative-dp)">A "positive unintended consequence" for retention</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 23 · OB ON SCREEN ============ -->
+<section class="slide" id="s23" data-sec="OB on Screen: Baby Driver">
+  <div class="eyebrow"><span class="lg-tag">3.2</span><span class="ey-txt">OB on Screen</span></div>
+  <h1 class="title">When all three types hit zero</h1>
+  <p class="subtitle"><i>Baby Driver</i> (2017) — a case study in the <b>absence</b> of commitment.</p>
+  <div class="body-area">
+    <div class="two-col">
+      <div>
+        <p>Baby has spent years as a getaway driver, repaying a debt to a criminal named Doc. When the debt is finally paid, watch how each type of commitment is simply gone:</p>
+        <ul class="tick" style="margin-top:12px">
+          <li><b style="color:var(--affective-dp)">No affective:</b> the relief he feels leaving Doc's burner phone behind shows there was never emotional attachment.</li>
+          <li><b style="color:var(--continuance-dp)">No continuance:</b> the debt is repaid, so there's no cost left to keep him.</li>
+          <li><b style="color:var(--normative-dp)">No normative:</b> with the obligation gone, he feels no duty to stay.</li>
+        </ul>
+      </div>
+      <div class="vignette" style="align-self:center">
+        <div class="vq">"I am done with work."</div>
+        <div class="vc">Baby's foster father Joseph nudges him toward a pizza-delivery job — "more contentment and less guilt." A job with all three commitments intact, instead of none.</div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- ============ SLIDE 24 · WITHDRAWAL INTRO ============ -->
+<section class="slide" id="s24" data-sec="Reacting to a bad situation">
+  <div class="eyebrow"><span class="lg-tag">3.3</span><span class="ey-txt">When the going gets tough</span></div>
+  <h1 class="title">A negative event lands. Now what?</h1>
+  <div class="body-area">
+    <div class="def" style="font-size:14.5px;padding:15px 20px;margin-bottom:16px"><span class="def-k">The scenario</span> You've been at your company three years and on a key product team for months. The team is struggling, so leadership adds a talented new member — who turns out to be, by all accounts, a <b>horrible person to work with</b>. You can see the talent, but you dread every moment near them. And the project won't wrap for at least nine more months. What do you do?</div>
+    <p style="margin-bottom:14px">Research on reactions to negative work events says you'll respond in one of <b>four general ways</b>. They line up along two simple questions:</p>
+    <div class="grid g2" style="gap:14px">
+      <div class="card tiff"><h3>Active or passive?</h3><p>Do you take action to change (or end) the situation — or do you sit with it?</p></div>
+      <div class="card tiff"><h3>Constructive or destructive?</h3><p>Does your response try to help the situation — or does it damage the relationship?</p></div>
+    </div>
+    <p class="mt16 center" style="color:var(--ink-3)">Cross those two questions and you get the classic <b style="color:var(--accent)">Exit–Voice–Loyalty–Neglect</b> framework. Explore it next. <b style="color:var(--accent)">→</b></p>
+  </div>
+</section>
+
+<!-- ============ SLIDE 25 · TOOL 7 · EVLN ============ -->
+<section class="slide" id="s25" data-tool="7" data-sec="Tool · Exit–Voice–Loyalty–Neglect">
+  <div class="eyebrow"><span class="lg-tag">3.3</span><span class="ey-txt">Interactive tool 7 of 12</span><span class="live-badge"><span class="dot"></span>Interactive tool</span></div>
+  <h1 class="title" style="font-size:31px">Exit · Voice · Loyalty · Neglect</h1>
+  <div class="tool">
+    <div class="tool-head"><span class="th-ic">🧭</span><span class="tool-title">The four responses — tap any quadrant</span><span class="tool-hint">Click a box to learn it</span></div>
+    <div class="tool-body">
+      <div style="flex:1.15;display:flex;gap:8px;align-items:stretch">
+        <div style="display:flex;flex-direction:column;justify-content:space-around;writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;font-weight:800;letter-spacing:1px;color:var(--tiff-4);text-transform:uppercase"><span>◀ ACTIVE</span><span>PASSIVE ▶</span></div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+          <div style="text-align:center;font-size:11px;font-weight:800;letter-spacing:1px;color:var(--tiff-4);text-transform:uppercase;display:flex;justify-content:space-around"><span>CONSTRUCTIVE</span><span>DESTRUCTIVE</span></div>
+          <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px">
+            <button class="ev-cell" id="evVoice" data-k="voice" style="background:var(--commit-bg);border-color:var(--commit)"><span class="ev-em">📣</span><span class="ev-nm" style="color:#2b7a5c">Voice</span><span class="ev-tg">active · constructive</span></button>
+            <button class="ev-cell" id="evExit" data-k="exit" style="background:var(--withdraw-bg);border-color:var(--withdraw)"><span class="ev-em">🚪</span><span class="ev-nm" style="color:#b7443c">Exit</span><span class="ev-tg">active · destructive</span></button>
+            <button class="ev-cell" id="evLoyalty" data-k="loyalty" style="background:var(--tiff-mist);border-color:var(--tiff-3)"><span class="ev-em">🤐</span><span class="ev-nm" style="color:var(--accent-2)">Loyalty</span><span class="ev-tg">passive · constructive</span></button>
+            <button class="ev-cell" id="evNeglect" data-k="neglect" style="background:var(--continuance-bg);border-color:var(--continuance)"><span class="ev-em">😑</span><span class="ev-nm" style="color:var(--continuance-dp)">Neglect</span><span class="ev-tg">passive · destructive</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="col" style="width:300px;flex-shrink:0;gap:12px">
+        <div class="readout" style="min-height:150px"><div class="r-lbl" id="evTitle">Pick a response</div><div class="r-txt" id="evDef" style="margin-top:6px">Tap any of the four quadrants to see what it means and how it plays out with the "horrible teammate."</div></div>
+        <div style="background:var(--tiff-mist);border:1.5px solid var(--tiff-pale);border-radius:12px;padding:11px 14px">
+          <div style="font-size:11px;font-weight:800;color:var(--ink-3);margin-bottom:9px">HOW WOULD YOU REACT TO A BOSS YOU CAN'T STAND?</div>
+          <div class="btn-row" style="gap:7px">
+            <button class="btn ghost sm ev-react" data-k="voice">Talk it out</button>
+            <button class="btn ghost sm ev-react" data-k="exit">Quit / transfer</button>
+            <button class="btn ghost sm ev-react" data-k="loyalty">Grin &amp; bear it</button>
+            <button class="btn ghost sm ev-react" data-k="neglect">Check out</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 26 · COMMITMENT → EVLN ============ -->
+<section class="slide" id="s26" data-sec="Commitment steers the response">
+  <div class="eyebrow"><span class="lg-tag">3.3</span><span class="ey-txt">Where commitment fits in</span></div>
+  <h1 class="title">Commitment steers you toward the good responses</h1>
+  <div class="body-area">
+    <div class="two-col">
+      <div>
+        <p>The same bad event can trigger any of the four responses. Which one you pick depends heavily on <b>how committed you are</b>.</p>
+        <div class="card mt16" style="border-color:var(--commit);background:var(--commit-bg)">
+          <div style="display:flex;align-items:center;gap:10px;font-weight:800;color:#2b7a5c;font-size:15px">⬆️ High commitment makes you more likely to…</div>
+          <p style="color:#2b7a5c;margin-top:6px"><b>📣 Voice</b> (try to fix it) and <b>🤐 Loyalty</b> (support it, hope it improves) — the two <b>constructive</b> responses.</p>
+        </div>
+        <div class="card mt12" style="border-color:var(--withdraw);background:var(--withdraw-bg)">
+          <div style="display:flex;align-items:center;gap:10px;font-weight:800;color:#b7443c;font-size:15px">⬇️ Low commitment makes you more likely to…</div>
+          <p style="color:#b7443c;margin-top:6px"><b>🚪 Exit</b> (leave) and <b>😑 Neglect</b> (quietly deteriorate) — the two <b>destructive</b> responses.</p>
+        </div>
+      </div>
+      <div class="col" style="justify-content:center;gap:14px">
+        <div class="def"><span class="def-k">Neglect is sneaky</span> It can cost <b>more</b> than exit, because it isn't noticed. Employees may neglect their duties for months — even years — before a boss catches on.</div>
+        <div class="callout">Research confirms the pattern: organizational commitment raises the odds of <b>voice and loyalty</b> and lowers the odds of <b>exit and neglect</b>.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 27 · TOOL 8 · EMPLOYEE MATRIX ============ -->
+<section class="slide" id="s27" data-tool="8" data-sec="Tool · Four Types of Employees">
+  <div class="eyebrow"><span class="lg-tag">3.3</span><span class="ey-txt">Interactive tool 8 of 12 · Table 3-3</span><span class="live-badge"><span class="dot"></span>Interactive tool</span></div>
+  <h1 class="title" style="font-size:31px">Stars, Citizens, Lone Wolves &amp; Apathetics</h1>
+  <div class="tool">
+    <div class="tool-head"><span class="th-ic">🎯</span><span class="tool-title">Add performance to commitment — meet four employee types</span><span class="tool-hint">Move both sliders</span></div>
+    <div class="tool-body">
+      <div class="viz" style="flex:1.1"><canvas id="etCanvas" width="520" height="420"></canvas></div>
+      <div class="controls" style="width:300px;flex-shrink:0">
+        <div>
+          <div class="ctrl-lbl">Organizational commitment <span class="val" id="etCommitV">Low</span></div>
+          <input type="range" id="etCommit" min="0" max="100" value="25">
+        </div>
+        <div>
+          <div class="ctrl-lbl">Task performance <span class="val" id="etPerfV">Low</span></div>
+          <input type="range" id="etPerf" min="0" max="100" value="25">
+        </div>
+        <div class="readout" style="min-height:120px"><div style="display:flex;align-items:center;gap:12px"><span id="etEmoji" style="font-size:34px">😴</span><div><div class="r-lbl" style="font-size:10px">This employee is a</div><div id="etType" style="font-family:var(--serif);font-size:22px;font-weight:800;color:var(--accent)">Apathetic</div></div></div><div class="r-txt" id="etDesc" style="margin-top:8px">Low on both. Exerts the minimum effort to keep the job — and responds to bad events with <b>neglect</b>.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- ============ SLIDE 28 · WITHDRAWAL COMMON / TWO FORMS ============ -->
+<section class="slide" id="s28" data-sec="Two forms of withdrawal (Figure 3-4)">
+  <div class="eyebrow"><span class="lg-tag">3.4</span><span class="ey-txt">Figure 3-4</span></div>
+  <h1 class="title">Withdrawal comes in two flavors</h1>
+  <p class="subtitle">And it's more common than managers like to admit — surveys suggest employees are actively working only about <b>half</b> the workday.</p>
+  <div class="body-area">
+    <div class="grid g2" style="gap:20px">
+      <div class="card" style="border-color:var(--continuance);background:var(--continuance-bg)">
+        <h3 style="color:var(--continuance-dp)">🧠 Psychological (mental) withdrawal</h3>
+        <p style="color:var(--continuance-dp);margin-bottom:8px">Physically present, but mentally checked out — a form of <b>neglect</b>.</p>
+        <ul class="tick" style="--m:var(--continuance)"><li style="padding-left:22px">Daydreaming</li><li style="padding-left:22px">Socializing</li><li style="padding-left:22px">Looking busy</li><li style="padding-left:22px">Moonlighting</li><li style="padding-left:22px">Cyberloafing</li></ul>
+      </div>
+      <div class="card" style="border-color:var(--withdraw);background:var(--withdraw-bg)">
+        <h3 style="color:#b7443c">🚶 Physical withdrawal</h3>
+        <p style="color:#b7443c;margin-bottom:8px">Actions that remove the body from work — mild forms of <b>exit</b>.</p>
+        <ul class="tick"><li style="padding-left:22px">Tardiness</li><li style="padding-left:22px">Long breaks</li><li style="padding-left:22px">Missing meetings</li><li style="padding-left:22px">Absenteeism</li><li style="padding-left:22px">Quitting</li></ul>
+      </div>
+    </div>
+    <div class="def mt20"><span class="def-k">The key question</span> Do these behaviors substitute for one another, or do the small ones lead to the big ones? Three competing models answer that — and you'll test them in Tool 9.</div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 29 · PSYCHOLOGICAL WITHDRAWAL ============ -->
+<section class="slide" id="s29" data-sec="Psychological withdrawal">
+  <div class="eyebrow"><span class="lg-tag">3.4</span><span class="ey-txt">Psychological withdrawal · up close</span></div>
+  <h1 class="title">Present in body, absent in mind</h1>
+  <div class="body-area">
+    <div class="grid g3" style="gap:14px">
+      <div class="card"><span class="ic">💭</span><h3 style="font-size:15px">Daydreaming</h3><p>Appearing to work while the mind is elsewhere; the "thousand-yard stare" in a meeting.</p></div>
+      <div class="card"><span class="ic">💬</span><h3 style="font-size:15px">Socializing</h3><p>Verbal or electronic chatter about non-work topics — the water-cooler, group chats, gossip.</p></div>
+      <div class="card"><span class="ic">🎭</span><h3 style="font-size:15px">Looking busy</h3><p>Time spent maintaining the <em>appearance</em> of working. Can take real effort to fake!</p></div>
+      <div class="card"><span class="ic">🌙</span><h3 style="font-size:15px">Moonlighting</h3><p>Using work time and resources for a second job or personal side venture.</p></div>
+      <div class="card"><span class="ic">🖥️</span><h3 style="font-size:15px">Cyberloafing</h3><p>Using the internet, email, and apps for personal enjoyment rather than the job.</p></div>
+      <div class="card tiff" style="display:flex;flex-direction:column;justify-content:center"><p style="font-size:13px;color:var(--ink-2)">All five are subtle. That's what makes psychological withdrawal <b>hard to spot</b> — and easy to let slide.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 30 · CYBERLOAFING ============ -->
+<section class="slide" id="s30" data-sec="Cyberloafing & Digital Minimalism">
+  <div class="eyebrow"><span class="lg-tag">3.4</span><span class="ey-txt">The modern flavor</span></div>
+  <h1 class="title">Cyberloafing: the trillion-dollar distraction</h1>
+  <div class="body-area">
+    <div class="two-col">
+      <div>
+        <div class="stat-row" style="margin-bottom:14px">
+          <div class="stat risk"><span class="num">$650B</span><span class="lbl">Estimated annual U.S. productivity loss to cyberloafing</span></div>
+        </div>
+        <div class="stat-row">
+          <div class="stat"><span class="num sm">$1.5B</span><span class="lbl">Lost to Fantasy Football at work (one season)</span></div>
+          <div class="stat"><span class="num sm">$1.2B</span><span class="lbl">Lost during the NCAA basketball tournament</span></div>
+        </div>
+        <p class="mt16" style="font-size:13px">Smartphones make it worse: personal apps, social feeds, and shopping are one glance away all day long.</p>
+      </div>
+      <div class="card" style="border-color:var(--tiff-3);background:var(--tiff-wash);align-self:center">
+        <div style="font-size:10.5px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--tiff-4)">OB at the Bookstore</div>
+        <h3 style="margin-top:6px">📵 <i>Digital Minimalism</i> — Cal Newport</h3>
+        <p>Newport argues our devices are engineered to capture attention. His fix: a <b>digital declutter</b> — step back from optional technologies, then reintroduce only the few that truly serve your values. Applied at work, it's a direct antidote to cyberloafing.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 31 · PHYSICAL WITHDRAWAL ============ -->
+<section class="slide" id="s31" data-sec="Physical withdrawal">
+  <div class="eyebrow"><span class="lg-tag">3.4</span><span class="ey-txt">Physical withdrawal · up close</span></div>
+  <h1 class="title">Removing the body, one step at a time</h1>
+  <div class="body-area">
+    <div class="grid g3" style="gap:14px">
+      <div class="card"><span class="ic">⏰</span><h3 style="font-size:15px">Tardiness</h3><p>Arriving late or leaving early — shaving time off the edges of the day.</p></div>
+      <div class="card"><span class="ic">☕</span><h3 style="font-size:15px">Long breaks</h3><p>Lunches and coffee runs that stretch well beyond their allotted time.</p></div>
+      <div class="card"><span class="ic">📅</span><h3 style="font-size:15px">Missing meetings</h3><p>Skipping obligations, then citing a "conflict" or a conveniently forgotten invite.</p></div>
+      <div class="card" style="border-color:var(--withdraw);background:var(--withdraw-bg)"><span class="ic">🤒</span><h3 style="font-size:15px;color:#b7443c">Absenteeism</h3><p style="color:#b7443c">A full missed day. Often clusters around weekends and holidays.</p></div>
+      <div class="card" style="border-color:var(--withdraw);background:var(--withdraw-bg)"><span class="ic">👋</span><h3 style="font-size:15px;color:#b7443c">Quitting</h3><p style="color:#b7443c">The most extreme form — voluntarily ending the employment relationship.</p></div>
+      <div class="card tiff" style="display:flex;flex-direction:column;justify-content:center"><p style="font-size:13px;color:var(--ink-2)">Notice the <b>escalation</b>: from a few late minutes all the way to walking out the door for good.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 32 · ABSENTEEISM & QUITTING ============ -->
+<section class="slide" id="s32" data-sec="Absenteeism & quitting">
+  <div class="eyebrow"><span class="lg-tag">3.4</span><span class="ey-txt">The serious end</span></div>
+  <h1 class="title">Sick days, spies, and shocks</h1>
+  <div class="body-area">
+    <div class="two-col">
+      <div>
+        <div class="callout"><b>The tell-tale rhythm.</b> Absenteeism spikes on <b>Mondays and Fridays</b> — bookending the weekend. In one survey, <b>57%</b> of workers admitted taking "sick" days when they weren't actually sick.</div>
+        <p class="mt12" style="font-size:13px">Some employers fight back hard: firms have hired private investigators to trail suspiciously frequent absentees. One PI, Rick Raymond, has filmed "sick" employees water-skiing and hauling lumber.</p>
+      </div>
+      <div class="col" style="gap:12px">
+        <div class="def"><span class="def-k">Avoidable vs. unavoidable turnover</span> <b>Avoidable</b> — reasons the org could have addressed (pay, a bad boss). <b>Unavoidable</b> — reasons it couldn't (a spouse's relocation, health). Only avoidable turnover truly signals a commitment problem.</div>
+        <div class="def"><span class="def-k">Shocks</span> Turnover often isn't slow. A single jarring event — being passed over, a merger, an unexpected job offer — can <b>shock</b> an employee into quitting almost overnight.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 33 · TOOL 9 · PROGRESSION ============ -->
+<section class="slide" id="s33" data-tool="9" data-sec="Tool · Withdrawal Progression">
+  <div class="eyebrow"><span class="lg-tag">3.4</span><span class="ey-txt">Interactive tool 9 of 12</span><span class="live-badge"><span class="dot"></span>Interactive tool</span></div>
+  <h1 class="title" style="font-size:31px">How do the behaviors relate? Three models</h1>
+  <div class="tool">
+    <div class="tool-head"><span class="th-ic">🪜</span><span class="tool-title">Withdrawal Progression Simulator</span><span class="tool-hint">Pick a model, press Simulate</span></div>
+    <div class="tool-body">
+      <div class="viz" style="flex:1.25"><canvas id="wpCanvas" width="600" height="430"></canvas></div>
+      <div class="controls" style="width:300px;flex-shrink:0">
+        <div>
+          <div class="ctrl-lbl" style="margin-bottom:9px">Choose a theory</div>
+          <div class="seg" id="wpModels" style="flex-direction:column;align-items:stretch;gap:5px">
+            <button class="wp-model on" data-m="prog">📈 Progression model</button>
+            <button class="wp-model" data-m="comp">⚖️ Compensatory model</button>
+            <button class="wp-model" data-m="indep">🎲 Independent model</button>
+          </div>
+        </div>
+        <button class="btn" id="wpPlay" style="width:100%">▶ Simulate a year at work</button>
+        <div class="readout" style="min-height:120px"><div class="r-lbl" id="wpModelName">Progression model · best supported</div><div class="r-txt" id="wpDesc" style="margin-top:6px">The behaviors are <b>positively</b> correlated: minor withdrawal (daydreaming) escalates toward serious withdrawal (quitting). Watch the climb.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 34 · SUMMARY MODEL ============ -->
+<section class="slide" id="s34" data-sec="Summary model (Figure 3-5)">
+  <div class="eyebrow"><span class="lg-tag">3.4</span><span class="ey-txt">Figure 3-5 · putting it together</span></div>
+  <h1 class="title">The whole story on one line</h1>
+  <p class="subtitle">Three types of commitment feed one overall commitment — which then <em>reduces</em> withdrawal.</p>
+  <div class="body-area">
+    <div style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:20px">
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <span class="pill" style="background:var(--affective-bg);border-color:#f0bcc5;color:var(--affective-dp)">❤️ Affective</span>
+        <span class="pill" style="background:var(--continuance-bg);border-color:#eed9a8;color:var(--continuance-dp)">⚖️ Continuance</span>
+        <span class="pill" style="background:var(--normative-bg);border-color:#cfc9ef;color:var(--normative-dp)">🤝 Normative</span>
+      </div>
+      <span style="font-size:24px;color:var(--tiff-3)">➜</span>
+      <div style="background:var(--accent);color:#fff;border-radius:12px;padding:14px 18px;font-weight:800;text-align:center;box-shadow:var(--shadow)">Overall<br>Commitment</div>
+      <span style="font-size:24px;color:var(--withdraw);font-weight:800">— ➜</span>
+      <div style="background:var(--continuance-bg);border:1.5px solid var(--continuance);border-radius:12px;padding:12px 16px;font-weight:700;color:var(--continuance-dp);text-align:center">🧠 Psychological<br>withdrawal</div>
+      <span style="font-size:22px;color:var(--tiff-3)">➜</span>
+      <div style="background:var(--withdraw-bg);border:1.5px solid var(--withdraw);border-radius:12px;padding:12px 16px;font-weight:700;color:#b7443c;text-align:center">🚶 Physical<br>withdrawal</div>
+    </div>
+    <div class="grid g2" style="gap:16px">
+      <div class="def"><span class="def-k">The minus sign matters</span> The arrow from commitment to withdrawal is <b>negative</b>: more commitment means <em>less</em> withdrawal. That single link is why keeping people committed is the whole game.</div>
+      <div class="callout">And because withdrawal <b>progresses</b>, catching psychological withdrawal early can stop it before it becomes physical withdrawal — and eventually, a resignation letter.</div>
+    </div>
+  </div>
+</section>
+<!-- ============ SLIDE 35 · DIVERSITY ============ -->
+<section class="slide" id="s35" data-sec="Trend: workforce diversity">
+  <div class="eyebrow"><span class="lg-tag">3.5</span><span class="ey-txt">Trend 1 · a more diverse workforce</span></div>
+  <h1 class="title">Who's at work is changing</h1>
+  <p class="subtitle">A more diverse workforce means bonds don't form as automatically — so building affective commitment takes more intention.</p>
+  <div class="body-area">
+    <div class="stat-row" style="margin-bottom:14px">
+      <div class="stat"><span class="num sm">~64%</span><span class="lbl">White</span></div>
+      <div class="stat"><span class="num sm">~16%</span><span class="lbl">Hispanic / Latino</span></div>
+      <div class="stat"><span class="num sm">~12%</span><span class="lbl">African American</span></div>
+      <div class="stat"><span class="num sm">~6%</span><span class="lbl">Asian</span></div>
+    </div>
+    <div class="two-col">
+      <div>
+        <ul class="tick">
+          <li>Gender is near-balanced — roughly <b>53% men, 47% women</b>, and rising.</li>
+          <li><b>Baby boomers</b> are working longer; a growing share of the workforce is 60+.</li>
+          <li>The <b>foreign-born</b> share of workers keeps climbing.</li>
+        </ul>
+      </div>
+      <div class="callout">People tend to bond most easily with others like themselves. As similarity drops, organizations must work <b>harder and more deliberately</b> to help diverse employees connect — or affective commitment suffers.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 36 · OB INTERNATIONALLY ============ -->
+<section class="slide" id="s36" data-sec="OB Internationally: expatriates">
+  <div class="eyebrow"><span class="lg-tag">3.5</span><span class="ey-txt">OB Internationally</span></div>
+  <h1 class="title">Commitment when you're posted abroad</h1>
+  <p class="subtitle">Expatriates — employees on long-term foreign assignments — face three separate adjustments. Struggle with any one, and commitment to the assignment drops.</p>
+  <div class="body-area">
+    <div class="grid g3">
+      <div class="card tiff"><span class="ic">💼</span><h3>Work adjustment</h3><p>Adapting to the new job's tasks, expectations, and workplace norms in the host country.</p></div>
+      <div class="card tiff"><span class="ic">🌏</span><h3>Cultural adjustment</h3><p>Getting comfortable with everyday life abroad — food, housing, climate, cost of living, health care.</p></div>
+      <div class="card tiff"><span class="ic">🗣️</span><h3>Interaction adjustment</h3><p>Learning to communicate and socialize with host-country nationals both on and off the job.</p></div>
+    </div>
+    <div class="def mt20"><span class="def-k">Why it matters</span> Expatriates who adjust well feel more committed and are far less likely to end the assignment early — a costly outcome, since failed postings can run into the hundreds of thousands of dollars.</div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 37 · CHANGING RELATIONSHIP ============ -->
+<section class="slide" id="s37" data-sec="Trend: the changing relationship">
+  <div class="eyebrow"><span class="lg-tag">3.5</span><span class="ey-txt">Trend 2 · the shifting employee–employer bond</span></div>
+  <h1 class="title">The end of "a job for life"</h1>
+  <div class="body-area">
+    <div class="two-col">
+      <div>
+        <p>Decades of <b>downsizing</b> have reshaped how people relate to employers. Mass layoffs — millions of jobs cut in recession years — taught workers that loyalty may not be repaid.</p>
+        <div class="def mt12"><span class="def-k">Survivor syndrome</span> Even employees who <b>keep</b> their jobs after layoffs often feel anxious, guilty, and less committed — watching colleagues let go erodes their own attachment. Studies (including work at Boeing) find survivors' commitment tends to fall.</div>
+      </div>
+      <div class="col" style="justify-content:center;gap:12px">
+        <div class="stat risk"><span class="num">Millions</span><span class="lbl">of jobs eliminated in major downsizing waves — reshaping worker expectations for good</span></div>
+        <div class="callout">The takeaway for employees: manage your own career and keep your skills marketable. The takeaway for employers: don't assume loyalty is automatic — it has to be earned continually.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 38 · PSYCHOLOGICAL CONTRACTS ============ -->
+<section class="slide" id="s38" data-sec="Psychological contracts">
+  <div class="eyebrow"><span class="lg-tag">3.5</span><span class="ey-txt">The unwritten deal</span></div>
+  <h1 class="title">Two kinds of unwritten deal</h1>
+  <div class="body-area">
+    <div class="def" style="margin-bottom:16px"><span class="def-k">Psychological contract</span> An employee's beliefs about what they <b>owe</b> the organization and what the organization <b>owes them</b> — unwritten, but powerfully felt.</div>
+    <div class="grid g2" style="gap:20px">
+      <div class="card" style="border-color:var(--normative);background:var(--normative-bg)">
+        <h3 style="color:var(--normative-dp)">🤝 Relational contract</h3>
+        <p style="color:var(--normative-dp)">Based on a <b>broad, long-term, socioemotional</b> exchange — loyalty and security for dedication and hard work. Fosters strong affective and normative commitment.</p>
+      </div>
+      <div class="card" style="border-color:var(--continuance);background:var(--continuance-bg)">
+        <h3 style="color:var(--continuance-dp)">💵 Transactional contract</h3>
+        <p style="color:var(--continuance-dp)">Based on a <b>narrow, short-term, economic</b> exchange — a fair day's pay for a fair day's work, and little more. Commitment is mostly continuance-based.</p>
+      </div>
+    </div>
+    <div class="callout mt16"><b>Downsizing shifts people leftward-to-rightward:</b> broken relational contracts push employees into a transactional mindset — "I'll give exactly what I'm paid for, nothing extra." Perceived <b>contract breach</b> is a major driver of withdrawal.</div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 39 · POS / APPLICATION INTRO ============ -->
+<section class="slide" id="s39" data-sec="Fostering commitment">
+  <div class="eyebrow"><span class="lg-tag">3.6</span><span class="ey-txt">Application · how to build commitment</span></div>
+  <h1 class="title">So how do you actually foster it?</h1>
+  <div class="body-area">
+    <div class="def" style="margin-bottom:16px"><span class="def-k">Perceived organizational support (POS)</span> The degree to which employees believe the organization <b>values their contributions and cares about their well-being</b>. It's one of the most reliable foundations for commitment — when people feel supported, they feel attached and obligated in return.</div>
+    <p style="margin-bottom:14px">Beyond general support, targeted initiatives can strengthen <b>each of the three types</b> of commitment:</p>
+    <div class="grid g3">
+      <div class="type-card aff"><div class="tc-top"><span class="tc-em">❤️</span><div class="tc-name">Build Affective</div></div><div class="tc-body">Create bonds &amp; positive emotions — social events, team traditions, a supportive culture.</div></div>
+      <div class="type-card con"><div class="tc-top"><span class="tc-em">⚖️</span><div class="tc-name">Build Continuance</div></div><div class="tc-body">Raise the cost of leaving — strong pay &amp; benefits, and promotion-from-within.</div></div>
+      <div class="type-card nor"><div class="tc-top"><span class="tc-em">🤝</span><div class="tc-name">Build Normative</div></div><div class="tc-body">Create a sense of debt — invest in training, development, and tuition.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 40 · TOOL 10 · MATCHER ============ -->
+<section class="slide" id="s40" data-tool="10" data-sec="Tool · Initiative Matcher">
+  <div class="eyebrow"><span class="lg-tag">3.6</span><span class="ey-txt">Interactive tool 10 of 12</span><span class="live-badge"><span class="dot"></span>Interactive tool</span></div>
+  <h1 class="title" style="font-size:31px">Match the initiative to the commitment</h1>
+  <div class="tool">
+    <div class="tool-head"><span class="th-ic">🧩</span><span class="tool-title">Real companies, real tactics — which type do they build?</span><span class="tool-hint">Tap a tactic, then a bucket</span></div>
+    <div class="tool-body">
+      <div style="flex:1.3;min-width:0">
+        <div style="font-size:11px;font-weight:800;color:var(--ink-3);margin-bottom:8px">1 · PICK A REAL-WORLD TACTIC <span id="mtProgress" style="color:var(--accent);font-family:var(--mono)">(0/6 matched)</span></div>
+        <div id="mtItems" style="display:flex;flex-direction:column;gap:7px">
+          <button class="match-item" data-t="aff"><span class="mi-ico">🍦</span><span class="mi-tx"><b>Ben &amp; Jerry's</b> holds a "Joy Gang" that stages surprise fun events for employees.</span></button>
+          <button class="match-item" data-t="con"><span class="mi-ico">📈</span><span class="mi-tx"><b>A.G. Edwards</b> fills senior roles by promoting from within rather than hiring outside.</span></button>
+          <button class="match-item" data-t="nor"><span class="mi-ico">🎓</span><span class="mi-tx"><b>IBM</b> pours resources into training, development, and continual re-skilling of staff.</span></button>
+          <button class="match-item" data-t="aff"><span class="mi-ico">🏔️</span><span class="mi-tx"><b>Monsanto</b> runs quirky team traditions like snowshoe softball to build friendships.</span></button>
+          <button class="match-item" data-t="con"><span class="mi-ico">💰</span><span class="mi-tx">A firm offers an unusually generous <b>401(k) match and benefits</b> package.</span></button>
+          <button class="match-item" data-t="nor"><span class="mi-ico">📚</span><span class="mi-tx">An employer <b>pays your tuition</b> and sponsors a professional certification.</span></button>
+        </div>
+      </div>
+      <div class="col" style="width:290px;flex-shrink:0;gap:10px">
+        <div style="font-size:11px;font-weight:800;color:var(--ink-3)">2 · DROP IT IN A BUCKET</div>
+        <button class="match-bucket btn ghost" data-t="aff" style="justify-content:flex-start;border-color:#f0bcc5;background:var(--affective-bg);color:var(--affective-dp)">❤️ Affective — makes you <em>want</em> to stay</button>
+        <button class="match-bucket btn ghost" data-t="con" style="justify-content:flex-start;border-color:#eed9a8;background:var(--continuance-bg);color:var(--continuance-dp)">⚖️ Continuance — makes you <em>need</em> to stay</button>
+        <button class="match-bucket btn ghost" data-t="nor" style="justify-content:flex-start;border-color:#cfc9ef;background:var(--normative-bg);color:var(--normative-dp)">🤝 Normative — makes you feel you <em>ought</em> to</button>
+        <div id="mtFeedback" style="min-height:44px;background:var(--tiff-mist);border:1.5px solid var(--tiff-pale);border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.4;color:var(--ink-2);display:flex;align-items:center">Select a tactic above, then choose the type of commitment it builds.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 41 · WHEN WITHDRAWAL BEGINS ============ -->
+<section class="slide" id="s41" data-sec="When withdrawal begins">
+  <div class="eyebrow"><span class="lg-tag">3.6</span><span class="ey-txt">Acting early</span></div>
+  <h1 class="title">When you see withdrawal — investigate, don't punish</h1>
+  <div class="body-area">
+    <div class="two-col">
+      <div>
+        <p>Because withdrawal <b>progresses</b>, the moment to act is when it's still mild — daydreaming, cyberloafing, the odd long lunch. Punishment alone rarely helps; the smarter move is to find the <b>cause</b>.</p>
+        <ul class="tick dashed mt12">
+          <li>Is the employee <b>bored</b> or under-challenged? Redesign the work.</li>
+          <li>Is a <b>bad manager or coworker</b> the trigger? Address the relationship.</li>
+          <li>Has a <b>psychological contract</b> been broken? Repair trust and expectations.</li>
+        </ul>
+      </div>
+      <div class="callout" style="align-self:center"><b>The payoff of paying attention.</b> Spotting psychological withdrawal early — before it becomes absenteeism and then a resignation — is the single most cost-effective retention move a manager can make. Ignore the small signs, and you'll pay the full 90–200% turnover bill later.</div>
+    </div>
+  </div>
+</section>
+<!-- ============ SLIDE 42 · TAKEAWAYS ============ -->
+<section class="slide" id="s42" data-sec="Takeaways">
+  <div class="eyebrow"><span class="ey-txt">Six ideas to carry out</span></div>
+  <h1 class="title">Chapter 3 in six sentences</h1>
+  <div class="body-area">
+    <div class="grid g2" style="gap:11px">
+      <div class="card"><p><span class="lg-tag" style="margin-right:8px">3.1</span>Commitment is the desire to stay; withdrawal is the drift toward leaving — two ends of one continuum.</p></div>
+      <div class="card"><p><span class="lg-tag" style="margin-right:8px">3.2</span>Commitment comes in three types: affective (<em>want</em>), continuance (<em>need</em>), and normative (<em>ought</em>).</p></div>
+      <div class="card"><p><span class="lg-tag" style="margin-right:8px">3.3</span>Bad events trigger four responses — exit, voice, loyalty, neglect. Commitment steers people toward the constructive two.</p></div>
+      <div class="card"><p><span class="lg-tag" style="margin-right:8px">3.4</span>Withdrawal is psychological and physical, and it <em>progresses</em> — small behaviors escalate into big ones.</p></div>
+      <div class="card"><p><span class="lg-tag" style="margin-right:8px">3.5</span>Diversity and decades of downsizing have made commitment harder to earn and easier to lose.</p></div>
+      <div class="card"><p><span class="lg-tag" style="margin-right:8px">3.6</span>Organizations foster commitment through support (POS) and initiatives aimed at each of the three types.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 43 · TOOL 11 · KEY TERMS ============ -->
+<section class="slide" id="s43" data-tool="11" data-sec="Tool · Key Terms Explorer">
+  <div class="eyebrow"><span class="ey-txt">Interactive tool 11 of 12</span><span class="live-badge"><span class="dot"></span>Interactive tool</span></div>
+  <h1 class="title" style="font-size:31px">Key Terms Explorer</h1>
+  <div class="tool">
+    <div class="tool-head"><span class="th-ic">📖</span><span class="tool-title">Every key term, one tap away</span><span class="tool-hint">Click any term</span></div>
+    <div class="tool-body col">
+      <div id="ktChips" style="display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;max-height:210px;overflow-y:auto;padding:2px"></div>
+      <div class="readout" style="min-height:120px;display:flex;gap:16px;align-items:flex-start">
+        <div id="ktIco" style="font-size:34px">📖</div>
+        <div style="flex:1"><div class="r-lbl" id="ktName" style="font-size:16px;color:var(--accent);font-family:var(--serif);text-transform:none;letter-spacing:0">Pick a term to define it</div><div class="r-txt" id="ktText" style="margin-top:6px">This chapter introduced a lot of vocabulary. Tap any chip above and its plain-language definition appears here.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 44 · TOOL 12 · STARA (CASE: LYFT) ============ -->
+<section class="slide" id="s44" data-tool="12" data-sec="Tool · STARA Awareness (Case: Lyft)">
+  <div class="eyebrow"><span class="ey-txt">Interactive tool 12 of 12 · Closing case: Lyft</span><span class="live-badge"><span class="dot"></span>Interactive tool</span></div>
+  <h1 class="title" style="font-size:30px">Would automation shake <em>your</em> commitment?</h1>
+  <div class="tool">
+    <div class="tool-head"><span class="th-ic">🤖</span><span class="tool-title">STARA Awareness Self-Assessment</span><span class="tool-hint">Rate each worry for your own job</span></div>
+    <div class="tool-body">
+      <div style="flex:1.5;min-width:0;display:flex;flex-direction:column;gap:7px">
+        <div class="def small" style="margin-bottom:2px"><b>STARA</b> = Smart Tech, Artificial intelligence, Robotics &amp; Algorithms. Researchers found higher STARA awareness relates to lower commitment and stronger intentions to leave — the very tension in Lyft's driverless-car plans.</div>
+        <div id="stRows" style="display:flex;flex-direction:column;gap:7px"></div>
+      </div>
+      <div class="col" style="width:250px;flex-shrink:0;gap:12px">
+        <div class="readout center"><div class="r-lbl">STARA awareness</div><div class="r-big" id="stScore" style="font-size:44px">—</div><div style="font-size:11px;color:var(--ink-4)">out of 20</div></div>
+        <div id="stInterp" style="background:var(--tiff-mist);border:1.5px solid var(--tiff-pale);border-radius:12px;padding:13px 15px;font-size:12.5px;line-height:1.5;color:var(--ink-2)">Rate all four worries to see your STARA awareness — and what it might mean for your commitment.</div>
+        <button class="btn ghost sm" id="stReset">↺ Clear answers</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 45 · DISCUSSION / CLOSE ============ -->
+<section class="slide" id="s45" data-sec="Discussion & close">
+  <div class="eyebrow"><span class="ey-txt">Let's talk</span></div>
+  <h1 class="title">Discussion questions</h1>
+  <div class="body-area">
+    <div class="grid g2" style="gap:12px;margin-bottom:18px">
+      <div class="card tiff"><p><b>1.</b> Which of the three types of commitment is strongest for <em>you</em> in your current or last role — and why?</p></div>
+      <div class="card tiff"><p><b>2.</b> Think of a negative event you faced at work. Did you exit, voice, loyalty, or neglect? Would more commitment have changed it?</p></div>
+      <div class="card tiff"><p><b>3.</b> Could you stay committed to an employer — like a Lyft driver — that is actively working to automate your job away?</p></div>
+      <div class="card tiff"><p><b>4.</b> If you managed someone showing early psychological withdrawal, what would your <em>first</em> move be?</p></div>
+    </div>
+    <div style="text-align:center">
+      <div style="display:inline-flex;align-items:center;gap:12px;background:linear-gradient(100deg,var(--accent-deep),var(--accent));color:#eafcfa;border-radius:16px;padding:18px 30px;box-shadow:var(--shadow)">
+        <div style="width:34px;height:34px;border-radius:7px;background:var(--tiff);position:relative"><div style="position:absolute;left:50%;top:0;bottom:0;width:4px;transform:translateX(-50%);background:#fff;opacity:.9"></div><div style="position:absolute;top:50%;left:0;right:0;height:4px;transform:translateY(-50%);background:#fff;opacity:.9"></div></div>
+        <div style="text-align:left"><div style="font-family:var(--serif);font-size:18px;font-weight:700">Commitment is what employees treasure enough to stay.</div><div style="font-size:12px;color:var(--tiff-pale);margin-top:2px">Chapter 3 · Organizational Commitment — complete</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+    </div><!-- /slides-wrap -->
+
+    <!-- ===== HUD nav ===== -->
+    <div class="hud">
+      <button class="nav prev" id="btnPrev" aria-label="Previous slide">‹</button>
+      <div class="counter"><span id="cur">01</span><span class="c-sep">/</span><span id="tot">45</span></div>
+      <button class="nav next" id="btnNext" aria-label="Next slide">›</button>
+      <button class="menu-btn" id="btnMenu">☰ Slides</button>
+      <div class="hud-title" id="hudSection">Welcome</div>
+    </div>
+    <div class="prog"><div class="prog-fill" id="progFill"></div></div>
+  </div><!-- /deck -->
+</div><!-- /stage -->
+
+<!-- ===== jump menu overlay ===== -->
+<div class="menu-overlay" id="menu">
+  <div class="menu-panel">
+    <div class="menu-hd">
+      <div style="width:26px;height:26px;border-radius:6px;background:var(--tiff);position:relative;flex-shrink:0"><div style="position:absolute;left:50%;top:0;bottom:0;width:3px;transform:translateX(-50%);background:#fff;opacity:.9"></div><div style="position:absolute;top:50%;left:0;right:0;height:3px;transform:translateY(-50%);background:#fff;opacity:.9"></div></div>
+      <h2>Jump to any slide</h2>
+      <button class="x" id="menuClose" aria-label="Close menu">✕</button>
+    </div>
+    <div class="menu-grid" id="menuGrid"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var deck = document.getElementById('deck');
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var total = slides.length;
+  var cur = 0;
+
+  /* ---------- fixed-artboard scaling (cap 1.55x) ---------- */
+  function fit(){
+    var s = Math.min(window.innerWidth/1320, window.innerHeight/742, 1.55);
+    deck.style.transform = 'translate(-50%,-50%) scale('+s+')';
+  }
+  window.addEventListener('resize', fit);
+
+  /* ---------- lazy tool registries ---------- */
+  var toolInits = {};    // id -> run once when first shown
+  var toolRedraws = {};  // id -> run every time shown (canvas resize/redraw)
+  var didInit = {};
+  function registerRedraw(id, fn){ toolRedraws[id] = fn; }
+
+  /* ---------- navigation ---------- */
+  var curEl = document.getElementById('cur');
+  var totEl = document.getElementById('tot');
+  var progFill = document.getElementById('progFill');
+  var hudSection = document.getElementById('hudSection');
+  function pad(n){ return (n<10?'0':'')+n; }
+  totEl.textContent = pad(total);
+
+  function go(i){
+    if(i<0) i=0; if(i>total-1) i=total-1;
+    if(i!==cur){ slides[cur].classList.remove('active'); }
+    cur = i;
+    var s = slides[cur];
+    s.classList.add('active');
+    curEl.textContent = pad(cur+1);
+    progFill.style.width = ((cur+1)/total*100).toFixed(2)+'%';
+    hudSection.textContent = s.getAttribute('data-sec') || '';
+    var id = s.id;
+    if(toolInits[id] && !didInit[id]){ didInit[id]=true; try{ toolInits[id](); }catch(e){ console.error('init '+id, e); } }
+    if(toolRedraws[id]){ try{ toolRedraws[id](); }catch(e){ console.error('redraw '+id, e); } }
+  }
+  window.__go = go;
+  window.__cur = function(){ return cur; };
+  function next(){ go(cur+1); }
+  function prev(){ go(cur-1); }
+
+  document.getElementById('btnNext').onclick = next;
+  document.getElementById('btnPrev').onclick = prev;
+
+  /* ---------- keyboard ---------- */
+  document.addEventListener('keydown', function(e){
+    if(menu.classList.contains('open')){ if(e.key==='Escape') closeMenu(); return; }
+    switch(e.key){
+      case 'ArrowRight': case ' ': case 'PageDown': e.preventDefault(); next(); break;
+      case 'ArrowLeft': case 'PageUp': e.preventDefault(); prev(); break;
+      case 'Home': e.preventDefault(); go(0); break;
+      case 'End': e.preventDefault(); go(total-1); break;
+    }
+  });
+
+  /* ---------- jump menu ---------- */
+  var menu = document.getElementById('menu');
+  var menuGrid = document.getElementById('menuGrid');
+  var btnMenu = document.getElementById('btnMenu');
+  function openMenu(){ menu.classList.add('open'); markActive(); }
+  function closeMenu(){ menu.classList.remove('open'); }
+  btnMenu.onclick = openMenu;
+  document.getElementById('menuClose').onclick = closeMenu;
+  menu.addEventListener('click', function(e){ if(e.target===menu) closeMenu(); });
+
+  var sections = {0:'Orientation',4:'3.1 · Commitment & Withdrawal',9:'3.2 · The Three Types',23:'3.3 · Four Responses',27:'3.4 · Forms of Withdrawal',34:'3.5 · Workplace Trends',38:'3.6 · Fostering Commitment',41:'Wrap-up & Case'};
+  var itemEls = [];
+  slides.forEach(function(s, idx){
+    if(sections[idx]){ var h=document.createElement('div'); h.className='menu-item sec'; h.textContent=sections[idx]; menuGrid.appendChild(h); }
+    var b = document.createElement('button');
+    b.className = 'menu-item' + (s.hasAttribute('data-tool') ? ' tool' : '');
+    b.innerHTML = '<span class="mi-n">'+pad(idx+1)+'</span><span class="mi-t">'+(s.getAttribute('data-sec')||'')+'</span>';
+    b.onclick = function(){ closeMenu(); go(idx); };
+    menuGrid.appendChild(b);
+    itemEls.push(b);
+  });
+  function markActive(){ itemEls.forEach(function(b,i){ b.classList.toggle('active-slide', i===cur); }); }
+
+  /* small helpers shared by tools */
+  function $(id){ return document.getElementById(id); }
+  function money(n){ return '$'+Math.round(n).toLocaleString('en-US'); }
+  function isActive(id){ var el=document.getElementById(id); return el && el.classList.contains('active'); }
+  function crisp(canvas){ /* draw at attribute size; CSS scales down */ return canvas.getContext('2d'); }
+
+  /* ============================================================
+     TOOL 1 · TURNOVER COST CALCULATOR  (slide 7)
+     ============================================================ */
+  toolInits['s7'] = function(){
+    var salary=$('tcSalary'), pct=$('tcPct'), pctV=$('tcPctVal'),
+        team=$('tcTeam'), teamV=$('tcTeamVal'),
+        costEl=$('tcCost'), teamCostEl=$('tcTeamCost'), breakEl=$('tcBreak');
+    var parts=[
+      {n:'Recruiting & advertising', f:0.15, c:'#3FB0A6'},
+      {n:'Screening & interviewing', f:0.10, c:'#5FC7BE'},
+      {n:'Onboarding & training',    f:0.25, c:'#D99A2E'},
+      {n:'Lost productivity (ramp-up)', f:0.35, c:'#E4707E'},
+      {n:'Hidden costs (morale, overtime, errors)', f:0.15, c:'#7C74C0'}
+    ];
+    function upd(){
+      var s=Math.max(0,+salary.value||0), p=+pct.value, t=+team.value;
+      pctV.textContent=p+'%'; teamV.textContent=t;
+      var cost=s*p/100, teamCost=cost*t;
+      costEl.textContent=money(cost); teamCostEl.textContent=money(teamCost);
+      var html='';
+      parts.forEach(function(pt){
+        var amt=cost*pt.f;
+        html+='<div style="display:flex;align-items:center;gap:10px">'
+          +'<div style="width:210px;font-size:11.5px;color:var(--ink-2);flex-shrink:0">'+pt.n+'</div>'
+          +'<div style="flex:1;height:16px;background:var(--paper);border-radius:8px;overflow:hidden;border:1px solid var(--line-2)"><div style="height:100%;width:'+(pt.f*100)+'%;background:'+pt.c+'"></div></div>'
+          +'<div style="width:78px;text-align:right;font-family:var(--mono);font-size:12px;font-weight:800;color:var(--ink)">'+money(amt)+'</div></div>';
+      });
+      breakEl.innerHTML=html;
+    }
+    salary.addEventListener('input',upd); pct.addEventListener('input',upd); team.addEventListener('input',upd);
+    upd();
+  };
+
+  /* ============================================================
+     TOOL 2 · COMMITMENT–WITHDRAWAL CONTINUUM  (slide 9)
+     ============================================================ */
+  toolInits['s9'] = function(){
+    var range=$('cwRange'), cv=$('cwCanvas'), ctx=cv.getContext('2d');
+    var face=$('cwFace'), zone=$('cwZone'), desc=$('cwDesc');
+    var W=cv.width, H=cv.height, padX=70, barY=46, barH=34, barW=W-padX*2;
+    var zones=[
+      {max:25, face:'😍', z:'Green zone · strongly committed', d:'Far more commitment than withdrawal. Engaged, going the extra mile, and very likely to stay.'},
+      {max:45, face:'🙂', z:'Leaning committed', d:'Mostly committed with the occasional wobble. Voice and loyalty are the natural responses to problems.'},
+      {max:55, face:'😐', z:'Ambivalent middle', d:'Commitment and withdrawal are roughly balanced. This employee could tip either way — a shock could decide it.'},
+      {max:75, face:'😕', z:'Leaning toward withdrawal', d:'Psychological withdrawal is creeping in — daydreaming, cyberloafing, longer breaks. A warning sign.'},
+      {max:101,face:'😔', z:'Red zone · high withdrawal', d:'Physical withdrawal and exit are likely. Without intervention, a resignation letter may not be far off.'}
+    ];
+    function zoneFor(v){ for(var i=0;i<zones.length;i++){ if(v<zones[i].max) return zones[i]; } return zones[4]; }
+    function draw(){
+      var v=+range.value;
+      ctx.clearRect(0,0,W,H);
+      // gradient bar
+      var g=ctx.createLinearGradient(padX,0,padX+barW,0);
+      g.addColorStop(0,'#3C9E78'); g.addColorStop(0.5,'#E3B93F'); g.addColorStop(1,'#DB5B52');
+      roundRect(ctx,padX,barY,barW,barH,17); ctx.fillStyle=g; ctx.fill();
+      // end labels
+      ctx.font='700 13px Segoe UI, sans-serif'; ctx.textBaseline='middle';
+      ctx.fillStyle='#2b7a5c'; ctx.textAlign='left'; ctx.fillText('COMMITMENT', padX, barY+barH+22);
+      ctx.fillStyle='#b7443c'; ctx.textAlign='right'; ctx.fillText('WITHDRAWAL', padX+barW, barY+barH+22);
+      // marker
+      var mx=padX + barW*(v/100);
+      ctx.beginPath(); ctx.moveTo(mx,barY-10); ctx.lineTo(mx-9,barY-24); ctx.lineTo(mx+9,barY-24); ctx.closePath();
+      ctx.fillStyle='#16302C'; ctx.fill();
+      ctx.beginPath(); ctx.arc(mx,barY+barH/2,barH/2+6,0,7); ctx.lineWidth=4; ctx.strokeStyle='#16302C'; ctx.stroke();
+      ctx.beginPath(); ctx.arc(mx,barY+barH/2,7,0,7); ctx.fillStyle='#fff'; ctx.fill();
+      var z=zoneFor(v); face.textContent=z.face; zone.textContent=z.z; desc.textContent=z.d;
+    }
+    range.addEventListener('input',draw);
+    registerRedraw('s9', draw);
+    draw();
+  };
+
+  /* ============================================================
+     TOOL 3 · SORT THE REASONS  (slide 12)
+     ============================================================ */
+  toolInits['s12'] = function(){
+    var data=[
+      {t:'aff', s:'"Some of my best friends work in my office — I would really miss them if I left."', e:'Emotional attachment to people = affective. You stay because you WANT to.'},
+      {t:'con', s:'"I am due for a promotion soon. Would I advance this fast if I switched companies?"', e:'Weighing what you would lose = continuance. You stay because you NEED to.'},
+      {t:'nor', s:'"My boss has spent years mentoring me and personally training me."', e:'A felt debt to someone = normative. You stay because you OUGHT to.'},
+      {t:'aff', s:'"I really like the atmosphere here — it is fun, relaxed, and I enjoy showing up."', e:'Enjoyment and identification with the culture = affective (WANT).'},
+      {t:'con', s:'"My salary lets us afford a nice house; the cost of living is higher elsewhere."', e:'A financial/family cost of leaving = continuance (NEED).'},
+      {t:'nor', s:'"This company gave me my start — they hired me when no one else would."', e:'A sense of obligation for a past favor = normative (OUGHT).'},
+      {t:'aff', s:'"My daily duties are genuinely rewarding — I look forward to the work itself."', e:'Positive emotional involvement in the work = affective (WANT).'},
+      {t:'con', s:'"We have put down roots — good schools, my spouse has a great job here."', e:'Embeddedness in the community raises the cost of leaving = continuance (NEED).'},
+      {t:'nor', s:'"They have helped me out of a personal jam more than once. How could I leave now?"', e:'Repaying loyalty and support = normative (OUGHT).'}
+    ];
+    var stmt=$('ttStatement'), numEl=$('ttNum'), scoreEl=$('ttScore'), fb=$('ttFeedback');
+    var btns=Array.prototype.slice.call(document.querySelectorAll('#s12 .tt-choice'));
+    var names={aff:'Affective',con:'Continuance',nor:'Normative'};
+    var i=0, score=0, answered=false;
+    function render(){
+      answered=false;
+      stmt.style.opacity=0;
+      setTimeout(function(){ stmt.textContent=data[i].s; stmt.style.opacity=1; },120);
+      numEl.textContent=(i+1); fb.innerHTML='';
+      btns.forEach(function(b){ b.style.opacity=1; b.disabled=false; b.style.outline='none'; });
+    }
+    function choose(b){
+      if(answered) return; answered=true;
+      var pick=b.getAttribute('data-c'), correct=data[i].t;
+      btns.forEach(function(x){ x.disabled=true; if(x.getAttribute('data-c')!==correct) x.style.opacity=0.4; });
+      b.style.opacity=1;
+      var ok=(pick===correct);
+      if(ok){ score++; scoreEl.textContent=score; }
+      var correctBtn=btns.filter(function(x){return x.getAttribute('data-c')===correct;})[0];
+      if(correctBtn) correctBtn.style.outline='3px solid var(--commit)';
+      var msg=(ok?'<span style="color:#2b7a5c;font-weight:800">✓ Correct — '+names[correct]+'.</span> '
+                 :'<span style="color:#b7443c;font-weight:800">Not quite — this is '+names[correct]+'.</span> ')
+              +'<span style="color:var(--ink-3);font-weight:600">'+data[i].e+'</span>';
+      var last=(i>=data.length-1);
+      fb.innerHTML='<div style="text-align:center">'+msg+'<div style="margin-top:8px"></div></div>';
+      var nb=document.createElement('button'); nb.className='btn sm';
+      nb.textContent=last?('Finish · you scored '+score+'/'+data.length+' ↺'):'Next statement ▶';
+      nb.onclick=function(){ if(last){ i=0; score=0; scoreEl.textContent='0'; render(); } else { i++; render(); } };
+      fb.querySelector('div').appendChild(nb);
+    }
+    btns.forEach(function(b){ b.addEventListener('click',function(){ choose(b); }); });
+    render();
+  };
+
+  /* ============================================================
+     TOOL 4 · SOCIAL NETWORK SIMULATOR  (slide 15)
+     ============================================================ */
+  toolInits['s15'] = function(){
+    var cv=$('snCanvas'), ctx=cv.getContext('2d'), W=cv.width, H=cv.height;
+    var capT=$('snCapTitle'), cap=$('snCaption');
+    // fixed layout: 1 central hub (5 links), a mid cluster, and weakly-tied peripherals
+    var nodes=[
+      {x:305,y:220,r:26,nm:'Hub'},      //0 central, 5 connections
+      {x:170,y:120,r:20,nm:'A'},        //1
+      {x:450,y:120,r:20,nm:'B'},        //2
+      {x:150,y:315,r:20,nm:'C'},        //3
+      {x:455,y:320,r:20,nm:'D'},        //4
+      {x:305,y:360,r:18,nm:'E'},        //5
+      {x:70,y:210,r:16,nm:'F'},         //6 weak peripheral
+      {x:545,y:210,r:16,nm:'G'},        //7 weak peripheral
+      {x:250,y:70,r:15,nm:'H'},         //8 weak peripheral
+      {x:390,y:400,r:15,nm:'I'}         //9 weak peripheral
+    ];
+    var edges=[
+      {a:0,b:1,w:4},{a:0,b:2,w:4},{a:0,b:3,w:3},{a:0,b:4,w:3},{a:0,b:5,w:4},
+      {a:1,b:2,w:2},{a:1,b:6,w:1},{a:1,b:8,w:1},
+      {a:2,b:7,w:1},{a:3,b:5,w:2},{a:4,b:5,w:2},{a:4,b:9,w:1},{a:3,b:6,w:1}
+    ];
+    var adj={}; nodes.forEach(function(_,i){ adj[i]=[]; });
+    edges.forEach(function(e){ adj[e.a].push({n:e.b,w:e.w}); adj[e.b].push({n:e.a,w:e.w}); });
+    var state; // per-node {status:'normal'|'left'|'risk', risk:0..1, target:0..1}
+    var erosionIdx=-1, t0=0;
+    function reset(){
+      state=nodes.map(function(){ return {status:'normal',risk:0,target:0}; });
+      erosionIdx=-1;
+      capT.textContent='Ready'; cap.textContent='Click any coworker to simulate them leaving, then watch their connections become more likely to leave too.';
+    }
+    reset();
+    function weakest(){
+      var best=-1,bw=1e9;
+      nodes.forEach(function(_,i){ var s=0; adj[i].forEach(function(e){s+=e.w;}); if(s<bw){bw=s;best=i;} });
+      return best;
+    }
+    $('snErosion').onclick=function(){
+      reset(); erosionIdx=weakest(); t0=performance.now();
+      capT.innerHTML='Erosion model'; 
+      cap.innerHTML='The highlighted coworker has the <b>fewest and weakest bonds</b>. Employees like this — loosely tied to the network — are the most likely to quit first.';
+    };
+    $('snReset').onclick=function(){ reset(); };
+    // departure + social-influence contagion
+    function depart(idx){
+      reset();
+      state[idx].status='left';
+      // 1-hop risk from edge weight, 2-hop diluted
+      adj[idx].forEach(function(e){ state[e.n].target=Math.min(1, e.w/4); if(state[e.n].status!=='left') state[e.n].status='risk'; });
+      adj[idx].forEach(function(e){ adj[e.n].forEach(function(e2){ if(e2.n!==idx && state[e2.n].status==='normal'){ state[e2.n].target=Math.max(state[e2.n].target, e.w/4*0.45); state[e2.n].status='risk'; } }); });
+      t0=performance.now();
+      capT.innerHTML='Social influence model';
+      cap.innerHTML='A connected employee left. Coworkers tied to them are now <b>more likely to leave too</b> — the loss of commitment spreads across the network like a contagion. Stronger bonds carry more risk.';
+    }
+    // click handling (map CSS px -> canvas px)
+    cv.addEventListener('click', function(e){
+      var rect=cv.getBoundingClientRect();
+      var mx=(e.clientX-rect.left)*(W/rect.width), my=(e.clientY-rect.top)*(H/rect.height);
+      for(var i=0;i<nodes.length;i++){ var dx=mx-nodes[i].x, dy=my-nodes[i].y; if(dx*dx+dy*dy<=(nodes[i].r+4)*(nodes[i].r+4)){ depart(i); return; } }
+    });
+    cv.style.cursor='pointer';
+    function draw(now){
+      ctx.clearRect(0,0,W,H);
+      // edges
+      edges.forEach(function(e){
+        var na=nodes[e.a], nb=nodes[e.b];
+        var dim=(state[e.a].status==='left'||state[e.b].status==='left');
+        ctx.beginPath(); ctx.moveTo(na.x,na.y); ctx.lineTo(nb.x,nb.y);
+        ctx.lineWidth=e.w*1.5; ctx.strokeStyle=dim?'rgba(219,91,82,0.28)':'rgba(63,176,166,0.5)';
+        ctx.stroke();
+      });
+      // nodes
+      nodes.forEach(function(nd,i){
+        var st=state[i];
+        if(st.risk<st.target) st.risk=Math.min(st.target, st.risk+0.03);
+        var pulse=0.5+0.5*Math.sin(now/300);
+        // erosion highlight ring
+        if(erosionIdx===i){ ctx.beginPath(); ctx.arc(nd.x,nd.y,nd.r+8+pulse*4,0,7); ctx.lineWidth=3; ctx.strokeStyle='rgba(219,91,82,'+(0.5+0.5*pulse)+')'; ctx.stroke(); }
+        // risk glow
+        if(st.status==='risk' && st.risk>0.02){ ctx.beginPath(); ctx.arc(nd.x,nd.y,nd.r+6+pulse*3*st.risk,0,7); ctx.fillStyle='rgba(227,185,63,'+(0.28*st.risk)+')'; ctx.fill(); }
+        // body
+        ctx.beginPath(); ctx.arc(nd.x,nd.y,nd.r,0,7);
+        if(st.status==='left'){ ctx.fillStyle='#c9c9c9'; }
+        else if(st.status==='risk'){ var g=st.risk; ctx.fillStyle='rgb('+Math.round(129+ (223-129)*g)+','+Math.round(216+(154-216)*g)+','+Math.round(208+(46-208)*g)+')'; }
+        else { ctx.fillStyle=(i===0)?'#0E7C72':'#5FC7BE'; }
+        ctx.fill();
+        ctx.lineWidth=2.5; ctx.strokeStyle='#fff'; ctx.stroke();
+        // departed X
+        if(st.status==='left'){ ctx.strokeStyle='#b7443c'; ctx.lineWidth=3; var q=nd.r*0.5;
+          ctx.beginPath(); ctx.moveTo(nd.x-q,nd.y-q); ctx.lineTo(nd.x+q,nd.y+q); ctx.moveTo(nd.x+q,nd.y-q); ctx.lineTo(nd.x-q,nd.y+q); ctx.stroke(); }
+        else if(i===0){ ctx.fillStyle='#fff'; ctx.font='700 11px Segoe UI'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('5 ties',nd.x,nd.y); }
+      });
+    }
+    function frame(now){ if(isActive('snCanvas')) draw(now||0); requestAnimationFrame(frame); }
+    requestAnimationFrame(frame);
+    registerRedraw('s15', function(){ /* canvas animates itself */ });
+  };
+
+  /* shared canvas helper (hoisted within IIFE) */
+  function roundRect(ctx,x,y,w,h,r){
+    if(r>h/2)r=h/2; if(r>w/2)r=w/2;
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);
+    ctx.arcTo(x+w,y,x+w,y+h,r);
+    ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);
+    ctx.arcTo(x,y,x+w,y,r);
+    ctx.closePath();
+  }
+
+  /* ============================================================
+     TOOL 5 · AFFECTIVE COMMITMENT SELF-ASSESSMENT  (slide 17)
+     ============================================================ */
+  toolInits['s17'] = function(){
+    var rowsEl=$('acRows'), scoreEl=$('acScore'), interp=$('acInterp'), reset=$('acReset');
+    var items=[
+      {q:'I would be very happy to spend the rest of my career with this organization.', r:false},
+      {q:'I really feel as if this organization\u2019s problems are my own.', r:false},
+      {q:'I do not feel like \u201cpart of the family\u201d at my organization.', r:true},
+      {q:'I do not feel \u201cemotionally attached\u201d to this organization.', r:true},
+      {q:'This organization has a great deal of personal meaning for me.', r:false},
+      {q:'I do not feel a strong sense of belonging to my organization.', r:true}
+    ];
+    var ans=[null,null,null,null,null,null];
+    rowsEl.innerHTML='';
+    items.forEach(function(it,qi){
+      var row=document.createElement('div'); row.className='ac-row';
+      var q=document.createElement('div'); q.className='ac-q';
+      q.innerHTML='<span class="ac-qn">'+(qi+1)+'.</span>'+it.q+(it.r?'<span class="rev">reverse</span>':'');
+      var opts=document.createElement('div'); opts.className='ac-opts';
+      for(var v=1;v<=5;v++){ (function(v){
+        var b=document.createElement('button'); b.className='ac-opt'; b.textContent=v;
+        b.onclick=function(){ ans[qi]=v; Array.prototype.forEach.call(opts.children,function(c){c.classList.remove('on');}); b.classList.add('on'); upd(); };
+        opts.appendChild(b);
+      })(v); }
+      row.appendChild(q); row.appendChild(opts); rowsEl.appendChild(row);
+    });
+    function upd(){
+      if(ans.indexOf(null)>=0){ return; }
+      var sum=0;
+      ans.forEach(function(v,qi){ sum += items[qi].r ? (6-v) : v; });
+      scoreEl.textContent=sum;
+      var msg,col;
+      if(sum>=24){ col='#2b7a5c'; msg='<b style="color:#2b7a5c">Very strong affective commitment.</b> You identify deeply with this organization and would feel real sadness leaving. Expect lots of citizenship behavior.'; }
+      else if(sum>=20){ col='#2b7a5c'; msg='<b style="color:#2b7a5c">Strong affective commitment.</b> A genuine emotional attachment — you mostly stay because you <em>want</em> to.'; }
+      else if(sum>=14){ col='#9A6A12'; msg='<b style="color:#9A6A12">Moderate affective commitment.</b> Some attachment, but not the driving force. Continuance or normative reasons may matter more for you.'; }
+      else { col='#b7443c'; msg='<b style="color:#b7443c">Low affective commitment.</b> Little emotional pull. If you stay, it is likely out of need or obligation rather than desire.'; }
+      interp.innerHTML=msg;
+      scoreEl.style.color=col;
+    }
+    reset.onclick=function(){ ans=[null,null,null,null,null,null]; Array.prototype.forEach.call(rowsEl.querySelectorAll('.ac-opt'),function(c){c.classList.remove('on');}); scoreEl.textContent='—'; scoreEl.style.color='var(--accent)'; interp.innerHTML='Answer all six statements to see where you land. A score of <b>20+</b> signals a strong emotional attachment.'; };
+  };
+
+  /* ============================================================
+     TOOL 6 · EMBEDDEDNESS CALCULATOR  (slide 19)
+     ============================================================ */
+  toolInits['s19'] = function(){
+    var ids=['emLo','emFo','emSo','emLc','emFc','emSc'];
+    var meter=$('emMeter'), totalEl=$('emTotal'), level=$('emLevel'), desc=$('emDesc');
+    function upd(){
+      var sum=0;
+      ids.forEach(function(id){ var v=+$(id).value; sum+=v; $(id+'V').textContent=v; });
+      totalEl.textContent=sum;
+      meter.style.width=(sum/60*100)+'%';
+      var lv,d;
+      if(sum<20){ lv='Lightly rooted'; d='Few links, weak fit, little to sacrifice. Leaving would be relatively painless — low continuance commitment, so this person could walk with little anxiety.'; }
+      else if(sum<=40){ lv='Moderately embedded'; d='A real web of connections, fit, and things you\u2019d give up. Leaving would sting — moderate continuance commitment and some anxiety at the thought of it.'; }
+      else { lv='Deeply embedded'; d='Dense links, strong fit, and a lot to sacrifice on both the job and community sides. Leaving feels almost unthinkable — high continuance commitment and high anxiety about uprooting.'; }
+      level.textContent=lv; desc.innerHTML=d;
+    }
+    ids.forEach(function(id){ $(id).addEventListener('input',upd); });
+    upd();
+  };
+
+  /* ============================================================
+     TOOL 7 · EXIT–VOICE–LOYALTY–NEGLECT  (slide 25)
+     ============================================================ */
+  toolInits['s25'] = function(){
+    var info={
+      voice:{t:'📣 Voice — active & constructive', d:'You speak up and try to <b>improve</b> the situation. With the horrible teammate, you\u2019d raise it constructively with your manager and push for changes. <b>High commitment makes this more likely.</b>'},
+      exit:{t:'🚪 Exit — active & destructive', d:'You <b>leave</b> the situation: ask off the project, transfer, or quit outright. It ends your exposure to the teammate — but also your contribution. <b>Low commitment makes this more likely.</b>'},
+      loyalty:{t:'🤐 Loyalty — passive & constructive', d:'You <b>publicly support</b> the situation and privately <b>hope it improves</b>, staying quiet and giving it time. You put up with the teammate for the good of the team. <b>High commitment makes this more likely.</b>'},
+      neglect:{t:'😑 Neglect — passive & destructive', d:'You <b>reduce interest and effort</b> — arriving late, more errors, letting quality slide. The sneaky danger: it can cost <b>more than exit</b> because no one notices for months. <b>Low commitment makes this more likely.</b>'}
+    };
+    var cells=Array.prototype.slice.call(document.querySelectorAll('#s25 .ev-cell'));
+    var titleEl=$('evTitle'), defEl=$('evDef');
+    function select(k, viaReact){
+      cells.forEach(function(c){ c.classList.toggle('on', c.getAttribute('data-k')===k); });
+      titleEl.innerHTML=info[k].t;
+      defEl.innerHTML=(viaReact?'<span style="color:var(--accent);font-weight:800">Your reaction lands in: </span>':'')+info[k].d;
+    }
+    cells.forEach(function(c){ c.addEventListener('click',function(){ select(c.getAttribute('data-k'), false); }); });
+    Array.prototype.forEach.call(document.querySelectorAll('#s25 .ev-react'), function(b){
+      b.addEventListener('click', function(){ select(b.getAttribute('data-k'), true); });
+    });
+  };
+
+  /* ============================================================
+     TOOL 8 · FOUR TYPES OF EMPLOYEES MATRIX  (slide 27)
+     ============================================================ */
+  toolInits['s27'] = function(){
+    var commit=$('etCommit'), perf=$('etPerf'), cv=$('etCanvas'), ctx=cv.getContext('2d');
+    var cV=$('etCommitV'), pV=$('etPerfV'), emoji=$('etEmoji'), typeEl=$('etType'), desc=$('etDesc');
+    var W=cv.width, H=cv.height, m=52, gx=m, gy=20, gw=W-m-16, gh=H-m-20;
+    var types={
+      star:{e:'🌟',n:'Star',d:'High commitment AND high performance — the employees every manager wants to keep. They respond to bad events with <b>voice</b>.'},
+      citizen:{e:'🙂',n:'Citizen',d:'Committed and loyal, but lower performance — valuable culture-carriers and good organizational citizens. They respond with <b>loyalty</b>.'},
+      wolf:{e:'🐺',n:'Lone Wolf',d:'A strong performer with low commitment — delivers on their own terms and may leave anytime. Responds to bad events with <b>exit</b>.'},
+      apath:{e:'😴',n:'Apathetic',d:'Low on both commitment and performance — does the minimum to keep the job. Responds with <b>neglect</b>.'}
+    };
+    function classify(c,p){ if(c>=50&&p>=50)return'star'; if(c>=50&&p<50)return'citizen'; if(c<50&&p>=50)return'wolf'; return'apath'; }
+    function lab(v){ return v<50?'Low':'High'; }
+    function draw(){
+      var c=+commit.value, p=+perf.value;
+      cV.textContent=lab(c); pV.textContent=lab(p);
+      ctx.clearRect(0,0,W,H);
+      // quadrant backgrounds
+      var qx=gx+gw/2, qy=gy+gh/2;
+      ctx.fillStyle='#EAF0EF'; // subtle
+      // fill four quadrants with tints: TL wolf, TR star, BL apath, BR citizen
+      ctx.fillStyle='#FBE5E2'; ctx.fillRect(gx,gy,gw/2,gh/2);        // TL low-commit/high-perf -> wolf (reddish, destructive exit)
+      ctx.fillStyle='#E1F1EA'; ctx.fillRect(gx+gw/2,gy,gw/2,gh/2);   // TR star (green)
+      ctx.fillStyle='#FBF0D7'; ctx.fillRect(gx,gy+gh/2,gw/2,gh/2);   // BL apath (amber)
+      ctx.fillStyle='#E6F6F4'; ctx.fillRect(gx+gw/2,gy+gh/2,gw/2,gh/2); // BR citizen (tiff)
+      // grid border + mid lines
+      ctx.strokeStyle='#BFE2DD'; ctx.lineWidth=1.5; ctx.strokeRect(gx,gy,gw,gh);
+      ctx.beginPath(); ctx.moveTo(qx,gy); ctx.lineTo(qx,gy+gh); ctx.moveTo(gx,qy); ctx.lineTo(gx+gw,qy); ctx.stroke();
+      // quadrant labels
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      function qlabel(txt,emj,cx,cy,col){ ctx.font='700 14px Georgia, serif'; ctx.fillStyle=col; ctx.fillText(emj+' '+txt,cx,cy); }
+      qlabel('Lone Wolf','🐺',gx+gw/4,gy+gh/4,'#b7443c');
+      qlabel('Star','🌟',gx+3*gw/4,gy+gh/4,'#2b7a5c');
+      qlabel('Apathetic','😴',gx+gw/4,gy+3*gh/4,'#9A6A12');
+      qlabel('Citizen','🙂',gx+3*gw/4,gy+3*gh/4,'#0B655C');
+      // axis labels
+      ctx.fillStyle='#6C8681'; ctx.font='700 11px Segoe UI';
+      ctx.save(); ctx.translate(16,gy+gh/2); ctx.rotate(-Math.PI/2); ctx.fillText('TASK PERFORMANCE  →',0,0); ctx.restore();
+      ctx.fillText('ORGANIZATIONAL COMMITMENT  →',gx+gw/2,H-14);
+      // marker dot
+      var dx=gx + gw*(c/100), dy=gy+gh - gh*(p/100);
+      ctx.beginPath(); ctx.arc(dx,dy,13,0,7); ctx.fillStyle='rgba(14,124,114,0.18)'; ctx.fill();
+      ctx.beginPath(); ctx.arc(dx,dy,8,0,7); ctx.fillStyle='#0E7C72'; ctx.fill();
+      ctx.lineWidth=3; ctx.strokeStyle='#fff'; ctx.stroke();
+      var k=classify(c,p);
+      emoji.textContent=types[k].e; typeEl.textContent=types[k].n; desc.innerHTML=types[k].d;
+    }
+    commit.addEventListener('input',draw); perf.addEventListener('input',draw);
+    registerRedraw('s27', draw);
+    draw();
+  };
+
+  /* ============================================================
+     TOOL 9 · WITHDRAWAL PROGRESSION SIMULATOR  (slide 33)
+     ============================================================ */
+  toolInits['s33'] = function(){
+    var cv=$('wpCanvas'), ctx=cv.getContext('2d'), W=cv.width, H=cv.height;
+    var nameEl=$('wpModelName'), descEl=$('wpDesc');
+    var steps=['Daydream','Socialize','Look busy','Moonlight','Cyberloaf','Tardiness','Long breaks','Absent','Quit'];
+    var N=steps.length;
+    var act=new Array(N).fill(0), target=new Array(N).fill(0);
+    var mode='prog', playing=false, animStart=0, lastRand=0;
+    var models={
+      prog:{name:'Progression model · best supported', d:'Behaviors are <b>positively correlated</b>: minor withdrawal (daydreaming) escalates step by step into serious withdrawal (quitting). Press Simulate and watch the climb.'},
+      comp:{name:'Compensatory model', d:'Behaviors are <b>negatively correlated</b>: doing one form "scratches the itch," so the others happen less. Here, heavy cyberloafing substitutes for everything else.'},
+      indep:{name:'Independent model', d:'Behaviors are <b>uncorrelated</b>: each comes and goes on its own, with no relationship to the others. Doing one tells you nothing about the rest.'}
+    };
+    function setMode(m){
+      mode=m; playing=false; act.fill(0); target.fill(0);
+      nameEl.innerHTML=models[m].name; descEl.innerHTML=models[m].d;
+      Array.prototype.forEach.call(document.querySelectorAll('#s33 .wp-model'),function(b){ b.classList.toggle('on', b.getAttribute('data-m')===m); });
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('#s33 .wp-model'),function(b){
+      b.addEventListener('click',function(){ setMode(b.getAttribute('data-m')); });
+    });
+    $('wpPlay').onclick=function(){
+      playing=true; animStart=performance.now(); lastRand=0; act.fill(0); target.fill(0);
+      if(mode==='comp'){ for(var i=0;i<N;i++) target[i]=(i===4?1:0.1); }
+    };
+    // geometry: ascending staircase blocks
+    var padL=44, padB=64, padT=16, padR=14;
+    var innerW=W-padL-padR, innerH=H-padB-padT;
+    var stepW=innerW/N;
+    function draw(now){
+      // update
+      if(playing){
+        var el=now-animStart;
+        if(mode==='prog'){
+          var lit=Math.min(N, Math.floor(el/360)+1);
+          for(var i=0;i<N;i++) target[i]=(i<lit)?1:0;
+          if(lit>=N && el>N*360+400) playing=false;
+        } else if(mode==='indep'){
+          if(now-lastRand>240){ lastRand=now; for(var j=0;j<N;j++) target[j]=Math.random()<0.55?Math.random():0.05; }
+          if(el>4200){ playing=false; }
+        }
+      }
+      for(var k=0;k<N;k++){ act[k]+= (target[k]-act[k])*0.18; }
+      // draw
+      ctx.clearRect(0,0,W,H);
+      // baseline zones label
+      ctx.font='700 10px Segoe UI'; ctx.textAlign='left';
+      ctx.fillStyle='#9A6A12'; ctx.fillText('◀ PSYCHOLOGICAL (mental)', padL, 12);
+      ctx.fillStyle='#b7443c'; ctx.textAlign='right'; ctx.fillText('PHYSICAL ▶', W-padR, 12);
+      var topActive=-1;
+      for(var i=0;i<N;i++){
+        var h=(i+1)/N*innerH;               // ascending height
+        var x=padL+i*stepW, y=padT+innerH-h, bw=stepW-6;
+        var a=act[i];
+        // base (empty)
+        roundRect(ctx,x,y,bw,h,5); ctx.fillStyle='#EAF3F1'; ctx.fill();
+        // fill by activation (grows from bottom)
+        if(a>0.02){
+          var fh=h*a;
+          roundRect(ctx,x,y+h-fh,bw,fh,5);
+          var isPhys=i>=5;
+          ctx.fillStyle=isPhys? 'rgba(219,91,82,'+(0.55+0.4*a)+')' : 'rgba(217,154,46,'+(0.5+0.4*a)+')';
+          ctx.fill();
+          if(a>0.5) topActive=i;
+        }
+        // step number
+        ctx.fillStyle='#3A544F'; ctx.font='800 11px monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText((i+1), x+bw/2, padT+innerH-6);
+        // rotated label below
+        ctx.save(); ctx.translate(x+bw/2, padT+innerH+10); ctx.rotate(-Math.PI/3.2);
+        ctx.fillStyle='#6C8681'; ctx.font='700 9.5px Segoe UI'; ctx.textAlign='right'; ctx.textBaseline='middle';
+        ctx.fillText(steps[i],0,0); ctx.restore();
+      }
+      // climber marker on progression
+      if(mode==='prog' && topActive>=0){
+        var hi=(topActive+1)/N*innerH, mx=padL+topActive*stepW+(stepW-6)/2, my=padT+innerH-hi-14;
+        ctx.font='18px serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('🧗', mx, my);
+      }
+    }
+    function frame(now){ if(isActive('wpCanvas')) draw(now||performance.now()); requestAnimationFrame(frame); }
+    requestAnimationFrame(frame);
+    setMode('prog');
+    registerRedraw('s33', function(){});
+  };
+
+  /* ============================================================
+     TOOL 10 · COMMITMENT INITIATIVE MATCHER  (slide 40)
+     ============================================================ */
+  toolInits['s40'] = function(){
+    var items=Array.prototype.slice.call(document.querySelectorAll('#s40 .match-item'));
+    var buckets=Array.prototype.slice.call(document.querySelectorAll('#s40 .match-bucket'));
+    var fb=$('mtFeedback'), prog=$('mtProgress');
+    var names={aff:'Affective',con:'Continuance',nor:'Normative'};
+    var why={aff:'builds an emotional bond — people stay because they WANT to.',con:'raises the cost of leaving — people stay because they NEED to.',nor:'creates a sense of debt — people feel they OUGHT to stay.'};
+    var sel=null, matched=0, total=items.length;
+    function selectItem(it){
+      if(it.classList.contains('done')) return;
+      sel=it; items.forEach(function(x){ x.style.outline='none'; }); it.style.outline='3px solid var(--accent)';
+      fb.innerHTML='<span style="color:var(--accent);font-weight:700">Now pick the bucket this belongs in →</span>';
+    }
+    items.forEach(function(it){ it.addEventListener('click',function(){ selectItem(it); }); });
+    buckets.forEach(function(bk){
+      bk.addEventListener('click',function(){
+        if(!sel){ fb.innerHTML='<span style="color:#9A6A12;font-weight:700">Pick a tactic on the left first.</span>'; return; }
+        var want=sel.getAttribute('data-t'), got=bk.getAttribute('data-t');
+        if(want===got){
+          sel.classList.add('done'); sel.style.outline='none';
+          sel.querySelector('.mi-ico').textContent='✅';
+          matched++; prog.textContent='('+matched+'/'+total+' matched)';
+          fb.innerHTML='<span style="color:#2b7a5c;font-weight:800">✓ Right — '+names[got]+' commitment.</span> <span style="color:var(--ink-3)">That '+why[got]+'</span>';
+          sel=null;
+          if(matched===total){ fb.innerHTML='<span style="color:#2b7a5c;font-weight:800">🎉 All six matched!</span> <span style="color:var(--ink-3)">You can build any of the three commitments on purpose.</span>'; }
+        } else {
+          fb.innerHTML='<span style="color:#b7443c;font-weight:800">Not '+names[got]+'.</span> <span style="color:var(--ink-3)">Try another bucket — think about whether it hits emotion, cost, or obligation.</span>';
+        }
+      });
+    });
+  };
+
+  /* ============================================================
+     TOOL 11 · KEY TERMS EXPLORER  (slide 43)
+     ============================================================ */
+  toolInits['s43'] = function(){
+    var chipsEl=$('ktChips'), nameEl=$('ktName'), textEl=$('ktText'), icoEl=$('ktIco');
+    var terms=[
+      {i:'💠',n:'Organizational commitment',d:'The desire on the part of an employee to remain a member of the organization.'},
+      {i:'🚪',n:'Withdrawal behavior',d:'Actions employees take to avoid the work situation — which may build up until they quit.'},
+      {i:'❤️',n:'Affective commitment',d:'A desire to remain due to an emotional attachment to the organization. You stay because you WANT to.'},
+      {i:'⚖️',n:'Continuance commitment',d:'A desire to remain due to awareness of the costs of leaving. You stay because you NEED to.'},
+      {i:'🤝',n:'Normative commitment',d:'A desire to remain due to a feeling of obligation. You stay because you OUGHT to.'},
+      {i:'🎯',n:'Focus of commitment',d:'The people, places, and things (team, manager, coworkers, company) that inspire a desire to remain.'},
+      {i:'⚓',n:'Embeddedness',d:'How enmeshed you are via links, fit, and sacrifice — across both the organization and the community.'},
+      {i:'🕸️',n:'Erosion model',d:'The idea that employees with fewer bonds to coworkers are most likely to quit.'},
+      {i:'🌊',n:'Social influence model',d:'The idea that employees connected to people who leave become more likely to leave themselves.'},
+      {i:'📣',n:'Voice',d:'An active, constructive response to a negative event — speaking up to improve the situation.'},
+      {i:'🏃',n:'Exit',d:'An active, destructive response — leaving the situation by transferring or quitting.'},
+      {i:'🤐',n:'Loyalty',d:'A passive, constructive response — publicly supporting the situation while privately hoping it improves.'},
+      {i:'😑',n:'Neglect',d:'A passive, destructive response — reducing interest and effort. Can cost more than exit because it goes unnoticed.'},
+      {i:'👥',n:'Employee types',d:'Stars (high/high), Citizens (high commit/low perf), Lone Wolves (low commit/high perf), and Apathetics (low/low).'},
+      {i:'🧠',n:'Psychological withdrawal',d:'Being physically present but mentally checked out — daydreaming, socializing, cyberloafing, moonlighting.'},
+      {i:'🚶',n:'Physical withdrawal',d:'Removing the body from work — tardiness, long breaks, missing meetings, absenteeism, quitting.'},
+      {i:'🖥️',n:'Cyberloafing',d:'Using the internet, email, and apps at work for personal enjoyment rather than the job.'},
+      {i:'🤒',n:'Absenteeism',d:'Missing a full day of work; it tends to cluster around weekends and holidays.'},
+      {i:'🎲',n:'Independent forms model',d:'The view that the various withdrawal behaviors are uncorrelated with one another.'},
+      {i:'🔀',n:'Compensatory forms model',d:'The view that the withdrawal behaviors are negatively correlated — doing one means doing others less.'},
+      {i:'📈',n:'Progression model',d:'The best-supported view: withdrawal behaviors are positively correlated and escalate over time.'},
+      {i:'📜',n:'Psychological contract',d:'Beliefs about what an employee owes the organization and what it owes them — unwritten but strongly felt.'},
+      {i:'🫶',n:'Perceived organizational support',d:'The degree to which employees believe the organization values their contributions and cares about their well-being.'},
+      {i:'😰',n:'Survivor syndrome',d:'Reduced commitment, guilt, and anxiety felt by employees who keep their jobs after layoffs.'}
+    ];
+    chipsEl.innerHTML='';
+    terms.forEach(function(t){
+      var c=document.createElement('button'); c.className='term-chip'; c.textContent=t.n;
+      c.onclick=function(){
+        Array.prototype.forEach.call(chipsEl.children,function(x){x.classList.remove('on');}); c.classList.add('on');
+        icoEl.textContent=t.i; nameEl.textContent=t.n; textEl.textContent=t.d;
+      };
+      chipsEl.appendChild(c);
+    });
+  };
+
+  /* ============================================================
+     TOOL 12 · STARA AWARENESS SELF-ASSESSMENT  (slide 44)
+     ============================================================ */
+  toolInits['s44'] = function(){
+    var rowsEl=$('stRows'), scoreEl=$('stScore'), interp=$('stInterp'), reset=$('stReset');
+    var items=[
+      'I am personally worried that what I currently do in my job will be replaced by STARA.',
+      'I am personally worried that my job will be replaced by STARA in the near future.',
+      'I am personally worried that my organization will replace employees with STARA.',
+      'I am personally worried that people in my industry will be replaced by STARA.'
+    ];
+    var ans=[null,null,null,null];
+    rowsEl.innerHTML='';
+    items.forEach(function(q,qi){
+      var row=document.createElement('div'); row.className='ac-row';
+      var qq=document.createElement('div'); qq.className='ac-q'; qq.innerHTML='<span class="ac-qn">'+(qi+1)+'.</span>'+q;
+      var opts=document.createElement('div'); opts.className='ac-opts';
+      for(var v=1;v<=5;v++){ (function(v){
+        var b=document.createElement('button'); b.className='ac-opt'; b.textContent=v;
+        b.onclick=function(){ ans[qi]=v; Array.prototype.forEach.call(opts.children,function(c){c.classList.remove('on');}); b.classList.add('on'); upd(); };
+        opts.appendChild(b);
+      })(v); }
+      row.appendChild(qq); row.appendChild(opts); rowsEl.appendChild(row);
+    });
+    function upd(){
+      if(ans.indexOf(null)>=0) return;
+      var sum=ans[0]+ans[1]+ans[2]+ans[3];
+      scoreEl.textContent=sum;
+      var msg,col;
+      if(sum<=8){ col='#2b7a5c'; msg='<b style="color:#2b7a5c">Low STARA awareness.</b> Automation doesn\u2019t feel like a personal threat, so it\u2019s unlikely to be eroding your commitment.'; }
+      else if(sum<=14){ col='#9A6A12'; msg='<b style="color:#9A6A12">Moderate STARA awareness.</b> Some unease about automation. Watch whether it starts to color how attached you feel.'; }
+      else { col='#b7443c'; msg='<b style="color:#b7443c">High STARA awareness.</b> Strong worry about automation. Research links this to <em>lower</em> commitment and <em>higher</em> intentions to quit — precisely Lyft\u2019s driverless-car dilemma.'; }
+      interp.innerHTML=msg; scoreEl.style.color=col;
+    }
+    reset.onclick=function(){ ans=[null,null,null,null]; Array.prototype.forEach.call(rowsEl.querySelectorAll('.ac-opt'),function(c){c.classList.remove('on');}); scoreEl.textContent='—'; scoreEl.style.color='var(--accent)'; interp.innerHTML='Rate all four worries to see your STARA awareness — and what it might mean for your commitment.'; };
+  };
+
+  /* ============================================================
+     BOOT
+     ============================================================ */
+  fit();
+  go(0);
+
+})();
+</script>
+</body>
+</html>
